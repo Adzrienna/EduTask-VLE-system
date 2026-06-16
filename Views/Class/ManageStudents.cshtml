@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "Manage Students";
+}
+
+<h2>Manage Students — @ViewBag.Class.ClassName</h2>
+<p class="text-muted">Subject: @ViewBag.Class.Subject?.Name</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    @* ✅ All Students — Add to class *@
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                All Students
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in ViewBag.AllStudents)
+                        {
+                            var isEnrolled = ((List<string>)ViewBag.EnrolledIds)
+                            .Contains(student.Id);
+                            <tr class="@(isEnrolled ? "table-success" : "")">
+                                <td>@student.FullName</td>
+                                <td>@student.Email</td>
+                                <td>
+                                    @if (!isEnrolled)
+                                    {
+                                        <form asp-action="AddStudent" method="post">
+                                            <input type="hidden" name="classId"
+                                                   value="@ViewBag.Class.Id" />
+                                            <input type="hidden" name="studentId"
+                                                   value="@student.Id" />
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+                                                Add
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Enrolled</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* ✅ Enrolled Students — Remove from class *@
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                Enrolled Students (@ViewBag.Class.Enrollments.Count)
+            </div>
+            <div class="card-body p-0">
+                @if (ViewBag.Class.Enrollments.Count == 0)
+                {
+                    <p class="p-3 text-muted">No students enrolled yet.</p>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Enrolled</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var enrollment in ViewBag.Class.Enrollments)
+                            {
+                                <tr>
+                                    <td>@enrollment.Student?.FullName</td>
+                                    <td>
+                                        @enrollment.EnrolledAt.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td>
+                                        <form asp-action="RemoveStudent" method="post"
+                                              onsubmit="return confirm('Remove this student?')">
+                                            <input type="hidden" name="classId"
+                                                   value="@ViewBag.Class.Id" />
+                                            <input type="hidden" name="studentId"
+                                                   value="@enrollment.StudentId" />
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary">Back to Classes</a>
+</div>

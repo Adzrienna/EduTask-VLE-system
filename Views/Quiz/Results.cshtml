@@ -1,0 +1,52 @@
+﻿@model EduTaskVLE.Models.Quiz
+@{
+    ViewData["Title"] = "Quiz Results";
+}
+
+<h2>📈 Results — @Model.Title</h2>
+<p class="text-muted">
+    Class: @(Model.Class?.ClassName ?? "—") |
+    Total Attempts: @Model.Attempts.Count
+</p>
+
+@if (!Model.Attempts.Any())
+{
+    <div class="alert alert-info">No students have attempted this quiz yet.</div>
+}
+else
+{
+    <table class="table table-striped shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Submitted At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Attempts.Count; i++)
+            {
+                var attempt = Model.Attempts[i];
+                var percent = attempt.TotalQuestions > 0
+                ? (attempt.Score * 100 / attempt.TotalQuestions) : 0;
+                var badgeColor = percent >= 80 ? "success"
+                : percent >= 50 ? "warning" : "danger";
+                <tr>
+                    <td>@(i + 1)</td>
+                    <td>@attempt.Student?.FullName</td>
+                    <td>@attempt.Score / @attempt.TotalQuestions</td>
+                    <td>
+                        <span class="badge bg-@badgeColor fs-6">
+                            @percent%
+                        </span>
+                    </td>
+                    <td>@attempt.SubmittedAt.ToString("dd MMM yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Back to Quizzes</a>

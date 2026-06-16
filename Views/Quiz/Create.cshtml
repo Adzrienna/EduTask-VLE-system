@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Create Quiz";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header text-white"
+                 style="background-color: #1a73e8;">
+                <h5 class="mb-0">📊 Create New Quiz</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Quiz Title</label>
+                        <input name="Title" class="form-control"
+                               placeholder="e.g. Chapter 1 Quiz" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Description</label>
+                        <textarea name="Description" class="form-control"
+                                  rows="2"
+                                  placeholder="Brief description (optional)"></textarea>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Class</label>
+                        <select name="ClassId" class="form-control" required>
+                            <option value="">-- Select Class --</option>
+                            @foreach (var cls in ViewBag.Classes)
+                            {
+                                <option value="@cls.Id">
+                                    @cls.ClassName — @cls.Subject?.Name
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">
+                            Time Limit (minutes)
+                        </label>
+                        <input name="TimeLimitMinutes" type="number"
+                               class="form-control" value="30"
+                               min="1" max="300" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        Create Quiz & Add Questions
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Delete User";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">⚠️ Delete User</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    Are you sure you want to permanently delete
+                    <strong>@ViewBag.FullName</strong>?
+                    This cannot be undone.
+                </div>
+                <dl class="row">
+                    <dt class="col-sm-4">Full Name</dt>
+                    <dd class="col-sm-8">@ViewBag.FullName</dd>
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">@ViewBag.Email</dd>
+                    <dt class="col-sm-4">Role</dt>
+                    <dd class="col-sm-8">@ViewBag.Role</dd>
+                </dl>
+                <form asp-action="DeleteUser" method="post">
+                    <input type="hidden" name="userId" value="@ViewBag.UserId" />
+                    <input type="hidden" name="confirm" value="yes" />
+                    <button type="submit" class="btn btn-danger w-100">
+                        Yes, Delete User
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

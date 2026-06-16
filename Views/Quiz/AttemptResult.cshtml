@@ -1,0 +1,69 @@
+﻿@model EduTaskVLE.Models.QuizAttempt
+@{
+    ViewData["Title"] = "Quiz Result";
+    var percent = Model.TotalQuestions > 0
+        ? (Model.Score * 100 / Model.TotalQuestions) : 0;
+    var grade = percent >= 80 ? "A" : percent >= 70 ? "B"
+              : percent >= 60 ? "C" : percent >= 50 ? "D" : "F";
+    var color = percent >= 80 ? "#28a745" : percent >= 50 ? "#ffc107" : "#dc3545";
+    var message = percent >= 80 ? "Excellent work! 🎉"
+                : percent >= 60 ? "Good job! Keep it up 👍"
+                : percent >= 50 ? "You passed! Study harder 📚"
+                : "Don't give up! Try again next time 💪";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow text-center">
+            <div class="card-body py-5"
+                 style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+
+                <h2 class="fw-bold mb-1">Quiz Completed!</h2>
+                <p class="text-muted mb-4">@Model.Quiz?.Title</p>
+
+                @*  Score circle *@
+                <div class="mx-auto mb-4 d-flex align-items-center
+                            justify-content-center rounded-circle shadow"
+                     style="width: 150px; height: 150px;
+                            background-color: @color; color: white;">
+                    <div>
+                        <div class="fs-1 fw-bold">@percent%</div>
+                        <div class="fs-5">Grade @grade</div>
+                    </div>
+                </div>
+
+                <h4 class="mb-2">@message</h4>
+
+                <div class="row g-3 mt-3 text-start">
+                    <div class="col-6">
+                        <div class="card border-0 bg-white shadow-sm p-3">
+                            <small class="text-muted">Score</small>
+                            <h4 class="fw-bold text-primary">
+                                @Model.Score / @Model.TotalQuestions
+                            </h4>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card border-0 bg-white shadow-sm p-3">
+                            <small class="text-muted">Submitted</small>
+                            <h6 class="fw-bold">
+                                @Model.SubmittedAt.ToString("dd MMM yyyy HH:mm")
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a asp-action="StudentIndex"
+                       class="btn btn-primary px-4">
+                        Back to Quizzes
+                    </a>
+                    <a asp-controller="StudentDashboard" asp-action="Index"
+                       class="btn btn-secondary px-4 ms-2">
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

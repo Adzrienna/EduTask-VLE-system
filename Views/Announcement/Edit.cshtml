@@ -1,0 +1,90 @@
+﻿@model EduTaskVLE.Models.Announcement
+@{
+    ViewData["Title"] = "Edit Announcement";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">✏️ Edit Announcement</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Title</label>
+                        <input asp-for="Title" class="form-control" required />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Content</label>
+                        <textarea asp-for="Content" class="form-control"
+                                  rows="4" required></textarea>
+                        <span asp-validation-for="Content" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Type</label>
+                        <select asp-for="Type" class="form-control" id="typeSelect"
+                                onchange="toggleClassSelect()">
+                            <option value="School">🏫 School</option>
+                            <option value="Class">📚 Class</option>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <option value="System">🔧 System</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3" id="classSelectDiv"
+                         style="display: @(Model.Type == "Class" ? "block" : "none")">
+                        <label class="fw-semibold">Class</label>
+                        <select asp-for="ClassId" class="form-control">
+                            <option value="">-- Select Class --</option>
+                            @if (ViewBag.Classes != null)
+                            {
+                                @foreach (var cls in ViewBag.Classes)
+                                {
+                                    <option value="@cls.Id"
+                                            selected="@(Model.ClassId == cls.Id)">
+                                        @cls.ClassName — @cls.Subject?.Name
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label class="form-check-label">Active</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Save Changes
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleClassSelect() {
+            var type = document.getElementById('typeSelect').value;
+            var classDiv = document.getElementById('classSelectDiv');
+            classDiv.style.display = type === 'Class' ? 'block' : 'none';
+        }
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

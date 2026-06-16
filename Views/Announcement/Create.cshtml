@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "New Announcement";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header text-white"
+                 style="background-color: #1a73e8;">
+                <h5 class="mb-0">📢 Post New Announcement</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Title</label>
+                        <input name="Title" class="form-control"
+                               placeholder="e.g. No class on Friday" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Content</label>
+                        <textarea name="Content" class="form-control" rows="4"
+                                  placeholder="Write your announcement here..."
+                                  required></textarea>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Announcement Type</label>
+                        <select name="Type" class="form-control" id="typeSelect"
+                                onchange="toggleClassSelect()">
+                            <option value="School">🏫 School — visible to all students</option>
+                            <option value="Class">📚 Class — visible to specific class only</option>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <option value="System">🔧 System — visible to everyone</option>
+                            }
+                        </select>
+                    </div>
+
+                    @* ✅ Class selector — only shown when Type = Class *@
+                    <div class="form-group mb-3" id="classSelectDiv"
+                         style="display:none;">
+                        <label class="fw-semibold">Select Class</label>
+                        <select name="ClassId" class="form-control">
+                            <option value="">-- Select Class --</option>
+                            @if (ViewBag.Classes != null)
+                            {
+                                @foreach (var cls in ViewBag.Classes)
+                                {
+                                    <option value="@cls.Id">
+                                        @cls.ClassName — @cls.Subject?.Name
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" name="IsActive" value="true"
+                                   class="form-check-input" checked id="isActive" />
+                            <label class="form-check-label" for="isActive">
+                                Active (visible immediately)
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        Post Announcement
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleClassSelect() {
+            var type = document.getElementById('typeSelect').value;
+            var classDiv = document.getElementById('classSelectDiv');
+            classDiv.style.display = type === 'Class' ? 'block' : 'none';
+        }
+    </script>
+}

@@ -1,0 +1,118 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+@* ✅ Hero Section *@
+<div class="px-4 py-5 text-center" style="background: linear-gradient(135deg, #1a73e8, #0d47a1); border-radius: 16px; color: white; margin-bottom: 40px;">
+
+    @* ✅ Add logo here *@
+    <img src="~/images/logo.png" alt="EduTask Logo"
+         style="height: 120px; width: auto; object-fit: contain; margin-bottom: 16px;" />
+
+    <h1 class="display-4 fw-bold mb-3">Welcome to EduTask VLE</h1>
+    <p class="lead mb-4">A smart virtual learning environment for students and teachers.<br />Access notes, homework, quizzes and more — all in one place.</p>
+    <div class="d-flex justify-content-center gap-3">
+        <a class="btn btn-light btn-lg px-4 fw-semibold" asp-controller="Account" asp-action="Login">
+            Login
+        </a>
+        <a class="btn btn-outline-light btn-lg px-4 fw-semibold" asp-controller="Account" asp-action="Register">
+            Register as Student
+        </a>
+    </div>
+</div>
+
+@* ✅ Features Section *@
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm border-0 text-center p-3">
+            <div class="card-body">
+                <div class="fs-1 mb-3">📚</div>
+                <h5 class="card-title fw-bold">Notes</h5>
+                <p class="card-text text-muted">Access study materials and lecture notes uploaded by your teachers anytime.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm border-0 text-center p-3">
+            <div class="card-body">
+                <div class="fs-1 mb-3">📝</div>
+                <h5 class="card-title fw-bold">Homework</h5>
+                <p class="card-text text-muted">View assignments, download instructions, and submit your completed work online.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm border-0 text-center p-3">
+            <div class="card-body">
+                <div class="fs-1 mb-3">📊</div>
+                <h5 class="card-title fw-bold">Quizzes</h5>
+                <p class="card-text text-muted">Attempt online quizzes and get your results instantly after submission.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm border-0 text-center p-3">
+            <div class="card-body">
+                <div class="fs-1 mb-3">📢</div>
+                <h5 class="card-title fw-bold">Announcements</h5>
+                <p class="card-text text-muted">Stay updated with the latest school news, exam schedules and events.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ✅ Role Cards *@
+<h4 class="text-center fw-bold mb-4">Who is EduTask for?</h4>
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0" style="border-left: 5px solid #1a73e8 !important;">
+            <div class="card-body">
+                <h5 class="fw-bold text-primary">🎓 Students</h5>
+                <ul class="text-muted mt-2">
+                    <li>View and download homework</li>
+                    <li>Submit completed assignments</li>
+                    <li>Access notes anytime</li>
+                    <li>Attempt quizzes online</li>
+                    <li>Read announcements</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0" style="border-left: 5px solid #28a745 !important;">
+            <div class="card-body">
+                <h5 class="fw-bold text-success">👩‍🏫 Teachers</h5>
+                <ul class="text-muted mt-2">
+                    <li>Upload homework and notes</li>
+                    <li>Create and publish quizzes</li>
+                    <li>Review student submissions</li>
+                    <li>Leave feedback on submissions</li>
+                    <li>Post announcements</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0" style="border-left: 5px solid #dc3545 !important;">
+            <div class="card-body">
+                <h5 class="fw-bold text-danger">🛡️ Admins</h5>
+                <ul class="text-muted mt-2">
+                    <li>Manage all user accounts</li>
+                    <li>Assign roles to users</li>
+                    <li>Post school-wide announcements</li>
+                    <li>View system reports</li>
+                    <li>Oversee the entire platform</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ✅ CTA Footer *@
+<div class="text-center py-4" style="background: #f8f9fa; border-radius: 12px;">
+    <h5 class="fw-bold">Ready to get started?</h5>
+    <p class="text-muted">Join EduTask today and take control of your learning.</p>
+    <a class="btn btn-primary btn-lg px-5" asp-controller="Account" asp-action="Register">
+        Get Started
+    </a>
+</div>

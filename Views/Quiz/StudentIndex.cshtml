@@ -1,0 +1,76 @@
+﻿@model IEnumerable<EduTaskVLE.Models.Quiz>
+@{
+    ViewData["Title"] = "Available Quizzes";
+}
+
+<h2>📊 Available Quizzes</h2>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5">
+        <h5>No quizzes available yet.</h5>
+        <p class="text-muted">Your teacher hasn't published any quizzes.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var quiz in Model)
+        {
+            var attempted = ((List<int>)ViewBag.AttemptedQuizIds)
+            .Contains(quiz.Id);
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100"
+                     style="border-top: 4px solid @(attempted ? "#6c757d" : "#1a73e8");">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="fw-bold">@quiz.Title</h5>
+                            @if (attempted)
+                            {
+                                <span class="badge bg-secondary">Done</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-primary">New</span>
+                            }
+                        </div>
+                        <p class="text-muted small">@quiz.Description</p>
+                        <ul class="list-unstyled small text-muted">
+                            <li>🏫 @(quiz.Class?.ClassName ?? "—")</li>
+                            <li>❓ @quiz.Questions.Count questions</li>
+                            <li>⏱ @quiz.TimeLimitMinutes minutes</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        @if (attempted)
+                        {
+                            <button class="btn btn-secondary w-100" disabled>
+                                ✅ Already Attempted
+                            </button>
+                        }
+                        else
+                        {
+                            <a asp-action="Attempt" asp-route-id="@quiz.Id"
+                               class="btn btn-primary w-100">
+                                Start Quiz
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-controller="StudentDashboard" asp-action="Index"
+       class="btn btn-secondary">Back to Dashboard</a>
+</div>

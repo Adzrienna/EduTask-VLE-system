@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Create Class";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Create New Class</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div class="form-group mb-3">
+                        <label>Class Name</label>
+                        <input name="ClassName" class="form-control"
+                               placeholder="e.g. 3A, 3B, Group 1" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label>Subject</label>
+                        <select name="SubjectId" class="form-control" required>
+                            <option value="">-- Select Subject --</option>
+                            @foreach (var subject in ViewBag.Subjects)
+                            {
+                                <option value="@subject.Id">@subject.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        Create Class
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

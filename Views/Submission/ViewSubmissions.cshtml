@@ -1,0 +1,82 @@
+﻿@model IEnumerable<EduTaskVLE.Models.Submission>
+@{
+    ViewData["Title"] = "Submissions";
+}
+
+<h2>Submissions for: @ViewBag.Homework.Title</h2>
+<p class="text-muted">Due: @ViewBag.Homework.DueDate.ToShortDateString()</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No submissions yet.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Student</th>
+                <th>Submitted At</th>
+                <th>Status</th>
+                <th>File</th>
+                <th>Teacher Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sub in Model)
+            {
+                var isLate = sub.SubmittedAt > ViewBag.Homework.DueDate;
+                <tr>
+                    <td>@sub.StudentName</td>
+                    <td>@sub.SubmittedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        @if (isLate)
+                        {
+                            <span class="badge bg-danger">Late</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">On Time</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="DownloadSubmission" asp-route-id="@sub.Id"
+                           class="btn btn-primary btn-sm">Download</a>
+                    </td>
+                    <td>
+                        @* ✅ Show existing comment or comment form *@
+                        @if (!string.IsNullOrEmpty(sub.TeacherComment))
+                        {
+                            <p class="mb-1">@sub.TeacherComment</p>
+                            <small class="text-muted">
+                                @sub.CommentedAt?.ToString("yyyy-MM-dd HH:mm")
+                            </small>
+                        }
+
+                        @* ✅ Teacher comment form *@
+                        <form asp-action="AddComment" method="post" class="mt-2">
+                            <input type="hidden" name="submissionId" value="@sub.Id" />
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="comment" class="form-control"
+                                       placeholder="@(string.IsNullOrEmpty(sub.TeacherComment) ? "Add comment..." : "Update comment...")"
+                                       value="@sub.TeacherComment" />
+                                <button type="submit" class="btn btn-outline-success">Save</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="TeacherDashboard" asp-action="Index"
+   class="btn btn-secondary mt-3">Back to Dashboard</a>

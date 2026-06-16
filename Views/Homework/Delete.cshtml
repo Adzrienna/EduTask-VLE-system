@@ -1,0 +1,48 @@
+﻿@model EduTaskVLE.Models.Homework
+@{
+    ViewData["Title"] = "Delete Homework";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">⚠️ Delete Homework</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    Are you sure you want to delete this homework? This will also delete the uploaded file and cannot be undone.
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Title</dt>
+                    <dd class="col-sm-8">@Model.Title</dd>
+
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+
+                    <dt class="col-sm-4">Due Date</dt>
+                    <dd class="col-sm-8">@Model.DueDate.ToShortDateString()</dd>
+
+                    <dt class="col-sm-4">File</dt>
+                    <dd class="col-sm-8">
+                        @if (!string.IsNullOrEmpty(Model.FilePath))
+                        {
+                            @System.IO.Path.GetFileName(Model.FilePath)
+                        }
+                        else
+                        {
+                            <span class="text-muted">No file</span>
+                        }
+                    </dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

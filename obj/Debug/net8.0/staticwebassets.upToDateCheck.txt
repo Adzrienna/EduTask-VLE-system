@@ -1,0 +1,88 @@
+wwwroot\css\site.css
+wwwroot\favicon.ico
+wwwroot\homework\01. decisionTree-2 (1).pdf
+wwwroot\homework\3e3e5738-765d-4c27-8dfb-10acc91eeaaf_Peta Lakar.pdf
+wwwroot\homework\7feaba52-085f-451c-bf6e-eb6bb83749eb_use case all page.docx
+wwwroot\homework\f8e5716d-62b8-4568-b573-204205b17bf8_Pembentukan Negeri-negeri Selat.pdf
+wwwroot\homework\RandomForest_Exercise_simple.pdf
+wwwroot\homework\Test Plan Template (IEEE Std 829) MSTB_T_TP_V1.0.0.docx
+wwwroot\images\logo.png
+wwwroot\js\site.js
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+wwwroot\lib\bootstrap\LICENSE
+wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.js
+wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.min.js
+wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+wwwroot\lib\jquery-validation\dist\additional-methods.js
+wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+wwwroot\lib\jquery-validation\dist\jquery.validate.js
+wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+wwwroot\lib\jquery-validation\LICENSE.md
+wwwroot\lib\jquery\dist\jquery.js
+wwwroot\lib\jquery\dist\jquery.min.js
+wwwroot\lib\jquery\dist\jquery.min.map
+wwwroot\lib\jquery\LICENSE.txt
+wwwroot\SQLQuery1.sql
+wwwroot\submissions\1\9554412e-62e9-46a9-9ff3-7372a46f81a2_7feaba52-085f-451c-bf6e-eb6bb83749eb_use case all page.docx
+wwwroot\submissions\2\1c09b5a6-c485-490b-90d5-5c85ee35b06e_Edutask use case (1).pdf
+wwwroot\submissions\2\cad02a60-2b5c-4e97-ab4a-e4fde3c8e256_Edutask use case (1).pdf
+wwwroot\submissions\4\1bdd7e9c-4c78-4f34-9937-7331f1df76e0_Test part rienna.docx
+wwwroot\submissions\4\78890c12-5335-4951-b8b4-b2bb5dd98751_logo.png
+wwwroot\submissions\6\7f9207cd-964e-4bfa-9fe7-9792bfec6413_Peta Lakar.pdf
+wwwroot\submissions\7\6a315fde-f2a0-4b1d-8405-6c5236a7e3c8_FYP1 Presentation Slide.pdf
+wwwroot\submissions\7\f8fb4525-78da-4044-83db-fa5dcae4ca6f_Pembentukan Negeri-negeri Selat.pdf
+wwwroot\uploads\161ba90c-6afc-4b8b-b9cc-107b37fd9968_Peta Lakar.pdf
+wwwroot\uploads\51bfd86d-036a-47f2-9c72-0bf4e13653ee_AllEduTaskUC.pdf
+wwwroot\uploads\9210ec83-837d-490e-87c1-9fb6cad03ce8_Test Plan Template (IEEE Std 829) MSTB_T_TP_V1.0.0.docx
+wwwroot\uploads\Chapter 3 - Static Test.pdf
+wwwroot\uploads\Chapter 4 - Black Box.pdf
+wwwroot\uploads\e0adfd63-7a4d-4b59-a2fc-174b9dea8c3f_Pembentukan Negeri-negeri Selat.pdf
+wwwroot\uploads\fd139d37-663d-4766-b21f-58d20157e341_Chapter 4 - Black Box.pdf
+wwwroot\uploads\HAICA_Evidence_Template.docx
+wwwroot\uploads\Proposal Defence FORM (1).pdf
+wwwroot\uploads\Proposal Defence FORM.docx
+wwwroot\uploads\SRS Template (1).doc
+wwwroot\uploads\SRS Template (1).docx

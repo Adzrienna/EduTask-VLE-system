@@ -1,0 +1,107 @@
+﻿@model IEnumerable<EduTaskVLE.Models.Announcement>
+@{
+    ViewData["Title"] = "Announcements";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📢 Announcements</h2>
+    @if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-success">+ New Announcement</a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5">
+        <h5>No announcements yet.</h5>
+        <p class="text-muted">Check back later for updates.</p>
+    </div>
+}
+else
+{
+    @foreach (var a in Model)
+    {
+        var borderColor = a.Type == "System" ? "#dc3545"
+                        : a.Type == "School" ? "#1a73e8"
+                        : "#28a745";
+
+        var badgeColor = a.Type == "System" ? "danger"
+                       : a.Type == "School" ? "primary"
+                       : "success";
+
+        var icon = a.Type == "System" ? "🔧"
+                 : a.Type == "School" ? "🏫"
+                 : "📚";
+
+        <div class="card shadow-sm mb-3 @(!a.IsActive ? "opacity-50" : "")"
+             style="border-left: 5px solid @borderColor;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title fw-bold mb-1">
+                            @icon @a.Title
+                        </h5>
+                        <p class="card-text mb-2">@a.Content</p>
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <span class="badge bg-@badgeColor">@a.Type</span>
+                            @if (a.Type == "Class" && a.Class != null)
+                            {
+                                <span class="badge bg-secondary">
+                                    @a.Class.ClassName
+                                </span>
+                            }
+                            @if (!a.IsActive)
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                            <small class="text-muted">
+                                Posted by @a.PostedBy?.FullName
+                                on @a.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                            </small>
+                        </div>
+                    </div>
+
+                    @if (User.IsInRole("Admin") ||
+                                (User.IsInRole("Teacher") && a.PostedById ==
+                                User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                    {
+                        <div class="d-flex gap-2 ms-3">
+                            <a asp-action="Edit" asp-route-id="@a.Id"
+                               class="btn btn-warning btn-sm">Edit</a>
+
+                            <form asp-action="ToggleActive" method="post">
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <button type="submit"
+                                        class="btn btn-sm @(a.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
+                                    @(a.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+
+                            <form asp-action="Delete" method="post"
+                                  onsubmit="return confirm('Delete this announcement?')">
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="mt-3">
+    <a asp-controller="@(User.IsInRole("Admin") ? "AdminDashboard" : User.IsInRole("Teacher") ? "TeacherDashboard" : "StudentDashboard")"
+       asp-action="Index" class="btn btn-secondary">Back to Dashboard</a>
+</div>

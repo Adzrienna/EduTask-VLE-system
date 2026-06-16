@@ -1,0 +1,63 @@
+﻿@model IEnumerable<EduTaskVLE.Models.Class>
+@{
+    ViewData["Title"] = "My Classes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Classes</h2>
+    @if (ViewBag.SubjectName != null)
+    {
+        <p class="text-muted">
+            Showing classes for subject:
+            <strong>@ViewBag.SubjectName</strong>
+            <a asp-action="Index" class="ms-2 text-sm">View All Classes</a>
+        </p>
+    }
+    <a asp-action="Create" class="btn btn-success">+ Create Class</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No classes yet. Create your first class!</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var cls in Model)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">@cls.ClassName</h5>
+                        <small>@cls.Subject?.Name</small>
+                    </div>
+                    <div class="card-body">
+                        <p>
+                            <strong>Students Enrolled:</strong>
+                            @cls.Enrollments.Count
+                        </p>
+                    </div>
+                    <div class="card-footer d-flex gap-2 flex-wrap">
+                        <a asp-action="ManageStudents" asp-route-id="@cls.Id"
+                           class="btn btn-primary btn-sm">Manage Students</a>
+                        <a asp-action="Delete" asp-route-id="@cls.Id"
+                           class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-controller="TeacherDashboard" asp-action="Index"
+       class="btn btn-secondary">Back to Dashboard</a>
+</div>

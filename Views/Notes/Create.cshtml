@@ -1,0 +1,51 @@
+﻿@model EduTaskVLE.Models.Notes
+
+@{
+    ViewData["Title"] = "Upload New Note";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">@ViewData["Title"]</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <div class="form-group mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="Enter note title" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label>Class</label>
+            <select name="ClassId" class="form-control" required>
+                <option value="">-- Select Class --</option>
+                @foreach (var cls in ViewBag.Classes)
+                {
+                    <option value="@cls.Id">
+                        @cls.ClassName — @cls.Subject?.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter note description"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-4">
+            <label class="form-label">Upload File</label>
+            <input type="file" name="file" class="form-control"
+                   accept=".pdf,.doc,.docx" required />
+            <small class="text-muted">Accepted: PDF, DOC, DOCX only</small>
+            <span class="text-danger">@Html.ValidationMessage("file")</span>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-lg">Upload</button>
+        <a asp-action="Index" class="btn btn-secondary btn-lg ms-2">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

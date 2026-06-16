@@ -1,0 +1,60 @@
+﻿@model EduTaskVLE.Models.Homework
+@{
+    ViewData["Title"] = "Edit Homework";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group mb-3">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="form-group mb-3">
+        <label>Class</label>
+        <select name="ClassId" class="form-control" required>
+            <option value="">-- Select Class --</option>
+            @foreach (var cls in ViewBag.Classes)
+            {
+                <option value="@cls.Id">
+                    @cls.ClassName — @cls.Subject?.Name
+                </option>
+            }
+        </select>
+    </div>
+    <div class="form-group mb-3">
+        <label asp-for="Description"></label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="DueDate"></label>
+        <%-- ✅ FIX: format the date correctly for the date input --%>
+        <input asp-for="DueDate" type="date" class="form-control"
+               value="@Model.DueDate.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DueDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Replace File <span class="text-muted">(optional — leave empty to keep existing)</span></label>
+        <input type="file" name="file" class="form-control" />
+        @if (!string.IsNullOrEmpty(Model.FilePath))
+        {
+            <small class="text-muted">
+                Current file: @System.IO.Path.GetFileName(Model.FilePath)
+            </small>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

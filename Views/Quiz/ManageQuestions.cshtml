@@ -1,0 +1,151 @@
+﻿@model EduTaskVLE.Models.Quiz
+@{
+    ViewData["Title"] = "Manage Questions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>@Model.Title ❓ </h2>
+        <p class="text-muted mb-0">
+            Class: @(Model.Class?.ClassName ?? "—") |
+            Time: @Model.TimeLimitMinutes mins |
+            Questions: @Model.Questions.Count
+        </p>
+    </div>
+    <form asp-action="TogglePublish" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit"
+                class="btn @(Model.IsPublished ? "btn-warning" : "btn-success")">
+            @(Model.IsPublished ? "Unpublish" : "Publish Quiz")
+        </button>
+    </form>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    @*  Add Question Form *@
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                Add New Question
+            </div>
+            <div class="card-body">
+                <form asp-action="AddQuestion" method="post">
+                    <input type="hidden" name="QuizId" value="@Model.Id" />
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Question</label>
+                        <textarea name="QuestionText" class="form-control"
+                                  rows="2" placeholder="Enter question..."
+                                  required></textarea>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="fw-semibold">Option A</label>
+                        <input name="OptionA" class="form-control"
+                               placeholder="Option A" required />
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="fw-semibold">Option B</label>
+                        <input name="OptionB" class="form-control"
+                               placeholder="Option B" required />
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="fw-semibold">Option C</label>
+                        <input name="OptionC" class="form-control"
+                               placeholder="Option C" required />
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="fw-semibold">Option D</label>
+                        <input name="OptionD" class="form-control"
+                               placeholder="Option D" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Correct Answer</label>
+                        <select name="CorrectAnswer" class="form-control" required>
+                            <option value="">-- Select --</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        Add Question
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @*  Questions List *@
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                Questions (@Model.Questions.Count)
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Questions.Any())
+                {
+                    <p class="p-3 text-muted">
+                        No questions yet. Add your first question.
+                    </p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @for (int i = 0; i < Model.Questions.Count; i++)
+                        {
+                            var q = Model.Questions[i];
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div class="flex-grow-1 me-3">
+                                        <p class="fw-semibold mb-1">
+                                            @(i + 1). @q.QuestionText
+                                        </p>
+                                        <small class="text-muted">
+                                            A: @q.OptionA |
+                                            B: @q.OptionB |
+                                            C: @q.OptionC |
+                                            D: @q.OptionD
+                                        </small><br />
+                                        <small class="text-success fw-bold">
+                                            ✅ Answer: @q.CorrectAnswer
+                                        </small>
+                                    </div>
+                                    <form asp-action="DeleteQuestion" method="post"
+                                          onsubmit="return confirm('Delete this question?')">
+                                        <input type="hidden" name="questionId"
+                                               value="@q.Id" />
+                                        <input type="hidden" name="quizId"
+                                               value="@Model.Id" />
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary">Back to Quizzes</a>
+</div>

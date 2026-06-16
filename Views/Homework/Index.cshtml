@@ -1,0 +1,207 @@
+﻿@model IEnumerable<EduTaskVLE.Models.Homework>
+@{
+    ViewData["Title"] = "Homework";
+}
+
+@if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
+{
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📝 Homework</h2>
+        <a asp-action="Create" class="btn btn-success">+ Add Homework</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center py-4">
+            <h5>No homework posted yet.</h5>
+            <a asp-action="Create" class="btn btn-success mt-2">
+                Post First Homework
+            </a>
+        </div>
+    }
+    else
+    {
+        @* Group homework by class for Teacher *@
+        var grouped = Model
+            .GroupBy(h => h.Class != null
+                ? h.Class.ClassName : "No Class Assigned")
+            .OrderBy(g => g.Key);
+
+        @foreach (var group in grouped)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between
+                                        align-items-center"
+                     style="background-color: #28a745; color: white;">
+                    <span>
+                        🏫 <strong>@group.Key</strong>
+                        @{
+                            var firstHw = group.First();
+                            if (firstHw.Class?.Subject != null)
+                            {
+                                <small class="ms-2 opacity-75">
+                                    — @firstHw.Class.Subject.Name
+                                </small>
+                            }
+                        }
+                    </span>
+                    <span class="badge bg-light text-success">
+                        @group.Count() assignment(s)
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Due Date</th>
+                                <th>Submissions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hw in group)
+                            {
+                                var daysLeft = (hw.DueDate - DateTime.Today).Days;
+                                var badgeColor = daysLeft <= 2 ? "danger"
+                                : daysLeft <= 5 ? "warning"
+                                : "success";
+                                <tr>
+                                    <td class="fw-semibold">@hw.Title</td>
+                                    <td class="text-muted small">
+                                        @hw.Description
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@badgeColor">
+                                            @hw.DueDate.ToShortDateString()
+                                            @if (daysLeft >= 0)
+                                            {
+                                                <span>(@daysLeft days left)</span>
+                                            }
+                                            else
+                                            {
+                                                <span>(overdue)</span>
+                                            }
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Submission"
+                                           asp-action="ViewSubmissions"
+                                           asp-route-id="@hw.Id"
+                                           class="btn btn-info btn-sm">
+                                            📋 Submissions
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(hw.FilePath))
+                                        {
+                                            <a asp-action="Download"
+                                               asp-route-id="@hw.Id"
+                                               class="btn btn-primary btn-sm">
+                                                Download
+                                            </a>
+                                        }
+                                        <a asp-action="Edit" asp-route-id="@hw.Id"
+                                           class="btn btn-warning btn-sm">Edit</a>
+                                        <a asp-action="Delete" asp-route-id="@hw.Id"
+                                           class="btn btn-danger btn-sm">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+
+    <div class="mt-3">
+        <a asp-controller="TeacherDashboard" asp-action="Index"
+           class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+}
+else
+{
+    @*  Student view *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📝 Homework</h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No homework available for your classes yet.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Class</th>
+                    <th>Description</th>
+                    <th>Due Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hw in Model)
+                {
+                    var daysLeft = (hw.DueDate - DateTime.Today).Days;
+                    var badgeColor = daysLeft <= 2 ? "danger"
+                    : daysLeft <= 5 ? "warning" : "success";
+                    <tr>
+                        <td class="fw-semibold">@hw.Title</td>
+                        <td>
+                            <span class="badge bg-success">
+                                @(hw.Class?.ClassName ?? "—")
+                            </span>
+                        </td>
+                        <td class="text-muted small">@hw.Description</td>
+                        <td>
+                            <span class="badge bg-@badgeColor">
+                                @hw.DueDate.ToShortDateString()
+                                @if (daysLeft >= 0)
+                                {
+                                    <span>(@daysLeft days left)</span>
+                                }
+                                else
+                                {
+                                    <span>(overdue)</span>
+                                }
+                            </span>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(hw.FilePath))
+                            {
+                                <a asp-action="Download" asp-route-id="@hw.Id"
+                                   class="btn btn-primary btn-sm">Download</a>
+                            }
+                            <a asp-controller="Submission"
+                               asp-action="Submit"
+                               asp-route-id="@hw.Id"
+                               class="btn btn-success btn-sm">
+                                View / Submit
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="mt-3">
+        <a asp-controller="StudentDashboard" asp-action="Index"
+           class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+}

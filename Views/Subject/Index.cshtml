@@ -1,0 +1,55 @@
+﻿@model IEnumerable<EduTaskVLE.Models.Subject>
+@{
+    ViewData["Title"] = "Subjects";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Subjects</h2>
+    <a asp-action="Create" class="btn btn-success">+ Add Subject</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No subjects yet. Add your first subject!</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var subject in Model)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">@subject.Name</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">@subject.Description</p>
+                        <p><strong>Classes:</strong> @subject.Classes.Count</p>
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@subject.Id"
+                           class="btn btn-warning btn-sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@subject.Id"
+                           class="btn btn-danger btn-sm">Delete</a>
+                        <a asp-controller="Class" asp-action="Index"
+                           asp-route-subjectId="@subject.Id"
+                           class="btn btn-info btn-sm">View Classes</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-controller="TeacherDashboard" asp-action="Index"
+       class="btn btn-secondary">Back to Dashboard</a>
+</div>

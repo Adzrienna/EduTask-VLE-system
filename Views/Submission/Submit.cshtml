@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Submit Homework";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Submit Homework</h5>
+            </div>
+            <div class="card-body">
+
+                @* Homework info *@
+                <div class="alert alert-info">
+                    <strong>@ViewBag.Homework.Title</strong><br />
+                    <small>Due: @ViewBag.Homework.DueDate.ToShortDateString()</small>
+                </div>
+
+                @* ✅ Show current submission status *@
+                @if (ViewBag.ExistingSubmission != null)
+                {
+                    var sub = ViewBag.ExistingSubmission as EduTaskVLE.Models.Submission;
+                    var isLate = sub.SubmittedAt > ViewBag.Homework.DueDate;
+
+                    <div class="alert @(isLate ? "alert-warning" : "alert-success")">
+                        <strong>✅ Submitted</strong><br />
+                        File: @System.IO.Path.GetFileName(sub.FilePath)<br />
+                        Submitted: @sub.SubmittedAt.ToString("yyyy-MM-dd HH:mm")
+                        @if (isLate)
+                        {
+                            <span class="badge bg-danger ms-2">Late</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success ms-2">On Time</span>
+                        }
+                    </div>
+
+                    @* ✅ Show teacher comment if any *@
+                    @if (!string.IsNullOrEmpty(sub.TeacherComment))
+                    {
+                        <div class="alert alert-secondary">
+                            <strong>Teacher's Comment:</strong><br />
+                            @sub.TeacherComment
+                            <br />
+                            <small class="text-muted">
+                                @sub.CommentedAt?.ToString("yyyy-MM-dd HH:mm")
+                            </small>
+                        </div>
+                    }
+
+                    <p class="text-muted">You can resubmit to replace your current submission.</p>
+                }
+                else
+                {
+                    <div class="alert alert-secondary">
+                        <strong>⏳ Not Submitted Yet</strong>
+                    </div>
+                }
+
+                @* ✅ Submit / Resubmit form *@
+                <form asp-action="Submit" method="post" enctype="multipart/form-data">
+                    <div class="form-group mb-3">
+                        <label>
+                            @(ViewBag.ExistingSubmission != null ? "Replace File" : "Upload Your Work")
+                        </label>
+                        <input type="file" name="file" class="form-control" required />
+                        <span class="text-danger">@Html.ValidationMessage("file")</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        @(ViewBag.ExistingSubmission != null ? "Resubmit" : "Submit")
+                    </button>
+                    <a asp-controller="StudentDashboard" asp-action="Index"
+                       class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
