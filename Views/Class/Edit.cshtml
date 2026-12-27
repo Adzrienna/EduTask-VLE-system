@@ -1,0 +1,71 @@
+﻿@model EduTaskVLE.Models.Class
+@{
+    ViewData["Title"] = "Edit Class";
+    var forms = (SelectList)ViewBag.FormItems;
+    var streams = (SelectList)ViewBag.StreamItems;
+    var otherValue = (string)ViewBag.OtherValue;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning"><h5 class="mb-0">Edit Class</h5></div>
+            <div class="card-body">
+                <partial name="Alerts" />
+                @if (Model.Enrollments.Any())
+                {
+                    <div class="alert alert-info small">
+                        This class has @Model.Enrollments.Count student(s), so the form level cannot be changed.
+                        You can still rename it.
+                    </div>
+                }
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Form</label>
+                        <select name="FormLevel" id="formSelect" class="form-select" required
+                                onchange="previewName()" asp-items="forms"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Class name</label>
+                        <select name="StreamName" id="streamSelect" class="form-select" required
+                                onchange="previewName()" asp-items="streams"></select>
+                    </div>
+
+                    <div class="mb-3" id="otherBox" style="display:none;">
+                        <label class="fw-semibold">New class name</label>
+                        <input name="OtherStream" id="otherInput" class="form-control" maxlength="40"
+                               value="@otherValue" oninput="previewName()" />
+                    </div>
+
+                    <div class="alert alert-light border">
+                        Class will be named: <strong id="namePreview">-</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewName() {
+            var form = document.getElementById('formSelect').value;
+            var stream = document.getElementById('streamSelect').value;
+            var name = stream;
+            if (stream === '__other') {
+                document.getElementById('otherBox').style.display = 'block';
+                name = document.getElementById('otherInput').value.trim();
+            } else {
+                document.getElementById('otherBox').style.display = 'none';
+            }
+            document.getElementById('namePreview').innerText = (form && name) ? (form + ' ' + name) : '-';
+        }
+        previewName();
+    </script>
+}

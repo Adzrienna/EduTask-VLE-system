@@ -1,0 +1,79 @@
+﻿@model EduTaskVLE.Models.Quiz
+@{
+    ViewData["Title"] = "Edit Quiz";
+    ViewBag.SelectedAllocation = Model.SubjectAllocationId;
+    var startVal = Model.StartDate?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+    var endVal = Model.EndDate?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">✏️ Edit Quiz</h5>
+            </div>
+            <div class="card-body">
+                <partial name="_Alerts" />
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Quiz title</label>
+                        <input name="Title" value="@Model.Title" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Description</label>
+                        <textarea name="Description" class="form-control" rows="2">@Model.Description</textarea>
+                    </div>
+
+                    <partial name="_AllocationSelect" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-semibold">Time limit (minutes)</label>
+                            <input name="TimeLimitMinutes" type="number" value="@Model.TimeLimitMinutes"
+                                   class="form-control" min="1" max="300" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-semibold">Password (optional)</label>
+                            <input name="Password" value="@Model.Password" class="form-control"
+                                   placeholder="Leave empty to remove the password" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-semibold">Opens on (optional)</label>
+                            <input name="StartDate" type="datetime-local" value="@startVal" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-semibold">Closes on (optional)</label>
+                            <input name="EndDate" type="datetime-local" value="@endVal" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        @if (Model.ShowResultToStudent)
+                        {
+                            <input name="ShowResultToStudent" type="checkbox" value="true"
+                                   class="form-check-input" id="showResult" checked />
+                        }
+                        else
+                        {
+                            <input name="ShowResultToStudent" type="checkbox" value="true"
+                                   class="form-check-input" id="showResult" />
+                        }
+                        <label class="form-check-label" for="showResult">
+                            Show score to students after submission
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

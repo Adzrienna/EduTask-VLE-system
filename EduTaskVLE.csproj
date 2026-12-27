@@ -8,6 +8,7 @@
 		<DockerfileContext>.</DockerfileContext>
 	</PropertyGroup>
 	<ItemGroup>
+		<PackageReference Include="EPPlus" Version="6.2.10" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.26" />

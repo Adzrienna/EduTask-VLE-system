@@ -2,26 +2,31 @@
 
 namespace EduTaskVLE.Models
 {
+    // A Class is a homeroom group, e.g. "1 Oxford" in Form 1
     public class Class
     {
         public int Id { get; set; }
 
         [Required]
+        [StringLength(50)]
         public string ClassName { get; set; } = string.Empty;
 
-        // ✅ Linked to subject
-        public int SubjectId { get; set; }
-        public Subject? Subject { get; set; }
+        [Required]
+        [Range(1, 6)]
+        public int FormLevel { get; set; }
 
-        // ✅ Teacher who manages this class
-        public string TeacherId { get; set; } = string.Empty;
+        // OLD fields - kept temporarily so the system still builds.
+        // They are removed in Step 5. Do not use them in new code.
+        public int? SubjectId { get; set; }
+        public Subject? Subject { get; set; }
+        public string? TeacherId { get; set; }
         public ApplicationUser? Teacher { get; set; }
 
-        // ✅ Students enrolled
         public List<ClassEnrollment> Enrollments { get; set; } = new();
-
-        // ✅ Homework and Notes linked to this class
         public List<Homework> Homeworks { get; set; } = new();
         public List<Notes> Notes { get; set; } = new();
+
+        // NEW
+        public List<SubjectAllocation> Allocations { get; set; } = new();
     }
 }

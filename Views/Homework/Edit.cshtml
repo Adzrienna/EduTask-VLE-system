@@ -1,57 +1,60 @@
 ﻿@model EduTaskVLE.Models.Homework
 @{
     ViewData["Title"] = "Edit Homework";
+    ViewBag.SelectedAllocation = Model.SubjectAllocationId;
 }
 
-<h2>@ViewData["Title"]</h2>
+<div class="row justify-content-center mt-3">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">✏️ Edit Homework</h5>
+            </div>
+            <div class="card-body">
+                <partial name="Alerts" />
 
-<form asp-action="Edit" method="post" enctype="multipart/form-data">
-    <input type="hidden" asp-for="Id" />
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
 
-    <div class="form-group mb-3">
-        <label asp-for="Title"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
-    </div>
-    <div class="form-group mb-3">
-        <label>Class</label>
-        <select name="ClassId" class="form-control" required>
-            <option value="">-- Select Class --</option>
-            @foreach (var cls in ViewBag.Classes)
-            {
-                <option value="@cls.Id">
-                    @cls.ClassName — @cls.Subject?.Name
-                </option>
-            }
-        </select>
-    </div>
-    <div class="form-group mb-3">
-        <label asp-for="Description"></label>
-        <input asp-for="Description" class="form-control" />
-    </div>
+                    <partial name="_AllocationSelect" />
 
-    <div class="form-group mb-3">
-        <label asp-for="DueDate"></label>
-        <%-- ✅ FIX: format the date correctly for the date input --%>
-        <input asp-for="DueDate" type="date" class="form-control"
-               value="@Model.DueDate.ToString("yyyy-MM-dd")" />
-        <span asp-validation-for="DueDate" class="text-danger"></span>
-    </div>
+                    <div class="mb-3">
+                        <label asp-for="Title" class="fw-semibold"></label>
+                        <input asp-for="Title" class="form-control" required />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
 
-    <div class="form-group mb-3">
-        <label>Replace File <span class="text-muted">(optional — leave empty to keep existing)</span></label>
-        <input type="file" name="file" class="form-control" />
-        @if (!string.IsNullOrEmpty(Model.FilePath))
-        {
-            <small class="text-muted">
-                Current file: @System.IO.Path.GetFileName(Model.FilePath)
-            </small>
-        }
-    </div>
+                    <div class="mb-3">
+                        <label asp-for="Description" class="fw-semibold"></label>
+                        <input asp-for="Description" class="form-control" required />
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
 
-    <button type="submit" class="btn btn-primary">Save Changes</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+                    <div class="mb-3">
+                        <label asp-for="DueDate" class="fw-semibold"></label>
+                        <input asp-for="DueDate" type="date" class="form-control" required />
+                        <span asp-validation-for="DueDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="fw-semibold">
+                            Replace file <span class="text-muted fw-normal">(optional)</span>
+                        </label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx" />
+                        @if (!string.IsNullOrEmpty(Model.FilePath))
+                        {
+                            <small class="text-muted">Current file: @System.IO.Path.GetFileName(Model.FilePath)</small>
+                        }
+                        <span class="text-danger d-block">@Html.ValidationMessage("file")</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     @{

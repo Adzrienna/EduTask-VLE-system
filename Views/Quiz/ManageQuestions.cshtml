@@ -5,20 +5,24 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h2>@Model.Title ❓ </h2>
+        <h2>❓ @Model.Title</h2>
         <p class="text-muted mb-0">
-            Class: @(Model.Class?.ClassName ?? "—") |
-            Time: @Model.TimeLimitMinutes mins |
-            Questions: @Model.Questions.Count
+            @(Model.Subject?.Name ?? "—") |
+            @(Model.Class?.ClassName ?? "—") |
+            @Model.TimeLimitMinutes mins |
+            @Model.Questions.Count questions
         </p>
     </div>
-    <form asp-action="TogglePublish" method="post">
-        <input type="hidden" name="id" value="@Model.Id" />
-        <button type="submit"
-                class="btn @(Model.IsPublished ? "btn-warning" : "btn-success")">
-            @(Model.IsPublished ? "Unpublish" : "Publish Quiz")
-        </button>
-    </form>
+    <div class="d-flex gap-2">
+        <form asp-action="TogglePublish" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit"
+                    class="btn @(Model.IsPublished ? "btn-warning" : "btn-success")">
+                @(Model.IsPublished ? "Unpublish" : "Publish Quiz")
+            </button>
+        </form>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] != null)
@@ -28,61 +32,83 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 
 <div class="row g-4">
-    @*  Add Question Form *@
+
+    @* Add Question Form *@
     <div class="col-md-5">
         <div class="card shadow-sm">
             <div class="card-header bg-primary text-white">
-                Add New Question
+                Add Question
             </div>
             <div class="card-body">
-                <form asp-action="AddQuestion" method="post">
+                <form asp-action="AddQuestion" method="post" id="questionForm">
                     <input type="hidden" name="QuizId" value="@Model.Id" />
+
+                    <div class="form-group mb-3">
+                        <label class="fw-semibold">Question Type</label>
+                        <select name="QuestionType" id="questionType"
+                                class="form-control"
+                                onchange="toggleOptions()">
+                            <option value="MCQ">Multiple Choice (MCQ)</option>
+                            <option value="Checkbox">Checkbox (Multiple correct)</option>
+                            <option value="Dropdown">Dropdown</option>
+                            <option value="ShortAnswer">Short Answer</option>
+                            <option value="Paragraph">Paragraph</option>
+                        </select>
+                    </div>
 
                     <div class="form-group mb-3">
                         <label class="fw-semibold">Question</label>
                         <textarea name="QuestionText" class="form-control"
-                                  rows="2" placeholder="Enter question..."
-                                  required></textarea>
-                    </div>
-
-                    <div class="form-group mb-2">
-                        <label class="fw-semibold">Option A</label>
-                        <input name="OptionA" class="form-control"
-                               placeholder="Option A" required />
-                    </div>
-
-                    <div class="form-group mb-2">
-                        <label class="fw-semibold">Option B</label>
-                        <input name="OptionB" class="form-control"
-                               placeholder="Option B" required />
-                    </div>
-
-                    <div class="form-group mb-2">
-                        <label class="fw-semibold">Option C</label>
-                        <input name="OptionC" class="form-control"
-                               placeholder="Option C" required />
-                    </div>
-
-                    <div class="form-group mb-2">
-                        <label class="fw-semibold">Option D</label>
-                        <input name="OptionD" class="form-control"
-                               placeholder="Option D" required />
+                                  rows="2"
+                                  placeholder="Enter question..." required></textarea>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label class="fw-semibold">Correct Answer</label>
-                        <select name="CorrectAnswer" class="form-control" required>
-                            <option value="">-- Select --</option>
-                            <option value="A">A</option>
-                            <option value="B">B</option>
-                            <option value="C">C</option>
-                            <option value="D">D</option>
-                        </select>
+                        <label class="fw-semibold">Points</label>
+                        <input name="Points" type="number"
+                               class="form-control" value="1" min="1" />
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100">
+                    @* Options section — shown for MCQ, Checkbox, Dropdown *@
+                    <div id="optionsSection">
+                        <label class="fw-semibold mt-2">
+                            Options
+                            <small class="text-muted">(tick correct answer/s)</small>
+                        </label>
+                        <div id="optionsList">
+                            @for (int i = 0; i < 4; i++)
+                            {
+                                <div class="input-group mb-2" data-index="@i">
+                                    <div class="input-group-text">
+                                        <input type="checkbox"
+                                               name="correct_@i"
+                                               value="true"
+                                               id="correct_@i" />
+                                    </div>
+                                    <input type="text"
+                                           name="OptionTexts"
+                                           class="form-control"
+                                           placeholder="Option @(i + 1)" />
+                                </div>
+                            }
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-1"
+                                onclick="addOption()">
+                            + Add Option
+                        </button>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success w-100 mt-3">
                         Add Question
                     </button>
                 </form>
@@ -90,7 +116,7 @@
         </div>
     </div>
 
-    @*  Questions List *@
+    @* Questions List *@
     <div class="col-md-7">
         <div class="card shadow-sm">
             <div class="card-header bg-success text-white">
@@ -99,34 +125,54 @@
             <div class="card-body p-0">
                 @if (!Model.Questions.Any())
                 {
-                    <p class="p-3 text-muted">
-                        No questions yet. Add your first question.
-                    </p>
+                    <p class="p-3 text-muted">No questions yet.</p>
                 }
                 else
                 {
                     <div class="list-group list-group-flush">
-                        @for (int i = 0; i < Model.Questions.Count; i++)
+                        @{
+                            int qNum = 1;
+                        }
+                        @foreach (var q in Model.Questions
+                                            .OrderBy(x => x.OrderIndex))
                         {
-                            var q = Model.Questions[i];
                             <div class="list-group-item">
                                 <div class="d-flex justify-content-between">
                                     <div class="flex-grow-1 me-3">
                                         <p class="fw-semibold mb-1">
-                                            @(i + 1). @q.QuestionText
+                                            @qNum. @q.QuestionText
+                                            <span class="badge bg-secondary ms-1">
+                                                @q.QuestionType
+                                            </span>
+                                            <span class="badge bg-primary ms-1">
+                                                @q.Points pt(s)
+                                            </span>
                                         </p>
-                                        <small class="text-muted">
-                                            A: @q.OptionA |
-                                            B: @q.OptionB |
-                                            C: @q.OptionC |
-                                            D: @q.OptionD
-                                        </small><br />
-                                        <small class="text-success fw-bold">
-                                            ✅ Answer: @q.CorrectAnswer
-                                        </small>
+                                        @if (q.Options.Any())
+                                        {
+                                            <ul class="small text-muted mb-0">
+                                                @foreach (var opt in q.Options
+                                                                                    .OrderBy(o => o.OrderIndex))
+                                                {
+                                                    <li class="@(opt.IsCorrect ? "text-success fw-bold" : "")">
+                                                        @opt.OptionText
+                                                        @if (opt.IsCorrect)
+                                                        {
+                                                            <span>✅</span>
+                                                        }
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">
+                                                (Manual grading)
+                                            </small>
+                                        }
                                     </div>
                                     <form asp-action="DeleteQuestion" method="post"
-                                          onsubmit="return confirm('Delete this question?')">
+                                          onsubmit="return confirm('Delete?')">
                                         <input type="hidden" name="questionId"
                                                value="@q.Id" />
                                         <input type="hidden" name="quizId"
@@ -138,6 +184,7 @@
                                     </form>
                                 </div>
                             </div>
+                            qNum++;
                         }
                     </div>
                 }
@@ -146,6 +193,28 @@
     </div>
 </div>
 
-<div class="mt-4">
-    <a asp-action="Index" class="btn btn-secondary">Back to Quizzes</a>
-</div>
+@section Scripts {
+    <script>
+        function toggleOptions() {
+            var type = document.getElementById('questionType').value;
+            var section = document.getElementById('optionsSection');
+            var noOptions = ['ShortAnswer', 'Paragraph'];
+            section.style.display = noOptions.includes(type) ? 'none' : 'block';
+        }
+
+        function addOption() {
+            var list = document.getElementById('optionsList');
+            var count = list.children.length;
+            var div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.setAttribute('data-index', count);
+            div.innerHTML =
+                '<div class="input-group-text">' +
+                '<input type="checkbox" name="correct_' + count + '" value="true" />' +
+                '</div>' +
+                '<input type="text" name="OptionTexts" class="form-control" ' +
+                'placeholder="Option ' + (count + 1) + '" />';
+            list.appendChild(div);
+        }
+    </script>
+}

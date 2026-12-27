@@ -1,5 +1,6 @@
 ﻿using EduTaskVLE.Data;
 using EduTaskVLE.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,52 +25,21 @@ namespace EduTaskVLE.Controllers
             _context = context;
         }
 
-        // GET: Account/Register
-        public IActionResult Register()
-        {
-            return View();
-        }
-        // Self-registration assigns Student role automatically
-        // No one can manually select Teacher or Admin during registration
-        // POST: Account/Register
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterViewModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                string defaultRole = "Student";
-
-                if (!await _roleManager.RoleExistsAsync(defaultRole))
-                    await _roleManager.CreateAsync(new IdentityRole(defaultRole));
-
-                var user = new ApplicationUser
-                {
-                    FullName = model.FullName,
-                    UserName = model.Email,
-                    Email = model.Email,
-                    Role = defaultRole
-                };
-
-                var result = await _userManager.CreateAsync(user, model.Password);
-
-                if (result.Succeeded)
-                {
-                    await _userManager.AddToRoleAsync(user, defaultRole); //assign role
-                    TempData["SuccessMessage"] = $"Welcome, {model.FullName}! Your account has been created successfully.";
-                    return RedirectToAction("Login", "Account");
-                }
-
-                foreach (var error in result.Errors)
-                    ModelState.AddModelError(string.Empty, error.Description);
-            }
-
-            return View(model);
-        }
+        // ─── LOGIN ────────────────────────────────────────────────────
 
         // GET: Account/Login
         public IActionResult Login()
         {
+            // ✅ If already logged in, redirect to dashboard
+            if (User.Identity!.IsAuthenticated)
+            {
+                if (User.IsInRole("Admin"))
+                    return RedirectToAction("Index", "AdminDashboard");
+                else if (User.IsInRole("Teacher"))
+                    return RedirectToAction("Index", "TeacherDashboard");
+                else
+                    return RedirectToAction("Index", "StudentDashboard");
+            }
             return View();
         }
 
@@ -92,14 +62,14 @@ namespace EduTaskVLE.Controllers
 
                     if (loggedInUser != null)
                     {
-                        //  Update last login time
+                        // ✅ Update last login time
                         loggedInUser.LastLoginAt = DateTime.Now;
                         await _userManager.UpdateAsync(loggedInUser);
 
-                        // Get roles first — used for both history and redirect
+                        // ✅ Get roles
                         var roles = await _userManager.GetRolesAsync(loggedInUser);
 
-                        //  Record login history
+                        // ✅ Record login history
                         _context.LoginHistories.Add(new LoginHistory
                         {
                             UserId = loggedInUser.Id,
@@ -110,7 +80,11 @@ namespace EduTaskVLE.Controllers
                         });
                         await _context.SaveChangesAsync();
 
-                        //  Redirect based on role
+                        // ✅ Check if first login — force password change
+                        if (loggedInUser.IsFirstLogin)
+                            return RedirectToAction("ChangePassword", "Account");
+
+                        // ✅ Redirect based on role
                         if (roles.Contains("Admin"))
                             return RedirectToAction("Index", "AdminDashboard");
                         else if (roles.Contains("Teacher"))
@@ -131,6 +105,73 @@ namespace EduTaskVLE.Controllers
 
             return View(model);
         }
+
+        // ─── CHANGE PASSWORD (First Login) ───────────────────────────
+
+        // GET: Account/ChangePassword
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        // POST: Account/ChangePassword
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null)
+                    return RedirectToAction("Login");
+
+                // ✅ Change password using Identity
+                var result = await _userManager.ChangePasswordAsync(
+                    user,
+                    model.OldPassword,
+                    model.NewPassword);
+
+                if (result.Succeeded)
+                {
+                    // ✅ Mark first login as done
+                    user.IsFirstLogin = false;
+                    await _userManager.UpdateAsync(user);
+
+                    // ✅ Refresh sign-in so session stays valid
+                    await _signInManager.RefreshSignInAsync(user);
+
+                    TempData["SuccessMessage"] = "✅ Password changed successfully. Welcome to EduTask!";
+
+                    // ✅ Redirect to correct dashboard
+                    var roles = await _userManager.GetRolesAsync(user);
+                    if (roles.Contains("Admin"))
+                        return RedirectToAction("Index", "AdminDashboard");
+                    else if (roles.Contains("Teacher"))
+                        return RedirectToAction("Index", "TeacherDashboard");
+                    else
+                        return RedirectToAction("Index", "StudentDashboard");
+                }
+
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
+
+        // ─── REGISTER (Disabled — kept for reference only) ───────────
+
+        // GET: Account/Register
+        // ✅ Register is now handled by Admin only
+        // This page shows a notice instead of a form
+        public IActionResult Register()
+        {
+            return View();
+        }
+
+        // ─── LOGOUT ──────────────────────────────────────────────────
 
         // POST: Account/Logout
         [HttpPost]

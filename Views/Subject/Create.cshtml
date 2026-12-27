@@ -1,33 +1,51 @@
-﻿@model EduTaskVLE.Models.Subject
-@{
-    ViewData["Title"] = "Add Subject";
+﻿@{
+    ViewData["Title"] = "Add Subjects";
+    var available = (List<string>)ViewBag.Available;
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-md-6">
+<div class="row justify-content-center mt-3">
+    <div class="col-md-8">
         <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Add New Subject</h5>
+            <div class="card-header text-white" style="background-color:#1a73e8;">
+                <h5 class="mb-0">Add Subjects</h5>
             </div>
             <div class="card-body">
+                <partial name="Alerts" />
+
+                @if (!available.Any())
+                {
+                    <p class="text-muted">All common subjects are already added. You can still type a new one below.</p>
+                }
+
                 <form asp-action="Create" method="post">
-                    <div class="form-group mb-3">
-                        <label asp-for="Name"></label>
-                        <input asp-for="Name" class="form-control"
-                               placeholder="e.g. Mathematics" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
+                    @if (available.Any())
+                    {
+                        <div class="d-flex gap-2 mb-3">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleAll(true)">Select all</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleAll(false)">Clear</button>
+                        </div>
+                        <div class="row">
+                            @for (int i = 0; i < available.Count; i++)
+                            {
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input subj-check" type="checkbox"
+                                               name="selected" value="@available[i]" id="sub_@i" />
+                                        <label class="form-check-label" for="sub_@i">@available[i]</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <hr />
+                    <div class="mb-3">
+                        <label class="fw-semibold">Subject not in the list? (optional)</label>
+                        <input name="other" class="form-control" maxlength="100" placeholder="Type the subject name" />
                     </div>
-                    <div class="form-group mb-3">
-                        <label asp-for="Description"></label>
-                        <input asp-for="Description" class="form-control"
-                               placeholder="Short description (optional)" />
-                    </div>
-                    <button type="submit" class="btn btn-success w-100">
-                        Create Subject
-                    </button>
-                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
-                        Cancel
-                    </a>
+
+                    <button type="submit" class="btn btn-success w-100">Add Selected Subjects</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
                 </form>
             </div>
         </div>
@@ -35,7 +53,10 @@
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <script>
+        function toggleAll(state) {
+            var boxes = document.querySelectorAll('.subj-check');
+            for (var i = 0; i < boxes.length; i++) { boxes[i].checked = state; }
+        }
+    </script>
 }

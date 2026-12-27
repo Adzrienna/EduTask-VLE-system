@@ -83,9 +83,15 @@ namespace EduTaskVLE.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("FormLevel")
+                        .HasColumnType("int");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFirstLogin")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2");
@@ -150,13 +156,16 @@ namespace EduTaskVLE.Migrations
 
                     b.Property<string>("ClassName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("SubjectId")
+                    b.Property<int>("FormLevel")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SubjectId")
                         .HasColumnType("int");
 
                     b.Property<string>("TeacherId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -164,6 +173,9 @@ namespace EduTaskVLE.Migrations
                     b.HasIndex("SubjectId");
 
                     b.HasIndex("TeacherId");
+
+                    b.HasIndex("FormLevel", "ClassName")
+                        .IsUnique();
 
                     b.ToTable("Classes");
                 });
@@ -190,7 +202,8 @@ namespace EduTaskVLE.Migrations
 
                     b.HasIndex("ClassId");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("StudentId")
+                        .IsUnique();
 
                     b.ToTable("ClassEnrollments");
                 });
@@ -217,6 +230,9 @@ namespace EduTaskVLE.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("SubjectAllocationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -224,6 +240,8 @@ namespace EduTaskVLE.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClassId");
+
+                    b.HasIndex("SubjectAllocationId");
 
                     b.ToTable("Homework");
                 });
@@ -281,6 +299,9 @@ namespace EduTaskVLE.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("SubjectAllocationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("TeacherId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -296,6 +317,8 @@ namespace EduTaskVLE.Migrations
 
                     b.HasIndex("ClassId");
 
+                    b.HasIndex("SubjectAllocationId");
+
                     b.ToTable("Notes");
                 });
 
@@ -307,27 +330,17 @@ namespace EduTaskVLE.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CorrectAnswer")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("int");
 
-                    b.Property<string>("OptionA")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("OptionB")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("OptionC")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("OptionD")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
 
                     b.Property<string>("QuestionText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QuestionType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -339,6 +352,34 @@ namespace EduTaskVLE.Migrations
                     b.HasIndex("QuizId");
 
                     b.ToTable("Questions");
+                });
+
+            modelBuilder.Entity("EduTaskVLE.Models.QuestionOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OptionText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("QuestionOptions");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.Quiz", b =>
@@ -363,8 +404,29 @@ namespace EduTaskVLE.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Password")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ShowResultToStudent")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SubjectAllocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SubjectId")
+                        .HasColumnType("int");
 
                     b.Property<int>("TimeLimitMinutes")
                         .HasColumnType("int");
@@ -379,6 +441,10 @@ namespace EduTaskVLE.Migrations
 
                     b.HasIndex("CreatedById");
 
+                    b.HasIndex("SubjectAllocationId");
+
+                    b.HasIndex("SubjectId");
+
                     b.ToTable("Quizzes");
                 });
 
@@ -390,16 +456,27 @@ namespace EduTaskVLE.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AnswerText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("AttemptId")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsCorrect")
+                    b.Property<bool?>("IsCorrect")
                         .HasColumnType("bit");
+
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("int");
 
                     b.Property<int>("QuestionId")
                         .HasColumnType("int");
 
-                    b.Property<string>("SelectedAnswer")
+                    b.Property<string>("SelectedOptionIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TeacherFeedback")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -420,6 +497,10 @@ namespace EduTaskVLE.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("GradingStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("QuizId")
                         .HasColumnType("int");
 
@@ -433,7 +514,7 @@ namespace EduTaskVLE.Migrations
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("TotalQuestions")
+                    b.Property<int>("TotalPoints")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -459,7 +540,38 @@ namespace EduTaskVLE.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TeacherId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("Subjects");
+                });
+
+            modelBuilder.Entity("EduTaskVLE.Models.SubjectAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
 
                     b.Property<string>("TeacherId")
                         .IsRequired()
@@ -467,9 +579,14 @@ namespace EduTaskVLE.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SubjectId");
+
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Subjects");
+                    b.HasIndex("ClassId", "SubjectId")
+                        .IsUnique();
+
+                    b.ToTable("SubjectAllocations");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.Submission", b =>
@@ -668,14 +785,12 @@ namespace EduTaskVLE.Migrations
                     b.HasOne("EduTaskVLE.Models.Subject", "Subject")
                         .WithMany("Classes")
                         .HasForeignKey("SubjectId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("EduTaskVLE.Models.ApplicationUser", "Teacher")
                         .WithMany()
                         .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Subject");
 
@@ -708,7 +823,14 @@ namespace EduTaskVLE.Migrations
                         .HasForeignKey("ClassId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("EduTaskVLE.Models.SubjectAllocation", "SubjectAllocation")
+                        .WithMany()
+                        .HasForeignKey("SubjectAllocationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Class");
+
+                    b.Navigation("SubjectAllocation");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.LoginHistory", b =>
@@ -729,7 +851,14 @@ namespace EduTaskVLE.Migrations
                         .HasForeignKey("ClassId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("EduTaskVLE.Models.SubjectAllocation", "SubjectAllocation")
+                        .WithMany()
+                        .HasForeignKey("SubjectAllocationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Class");
+
+                    b.Navigation("SubjectAllocation");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.Question", b =>
@@ -741,6 +870,17 @@ namespace EduTaskVLE.Migrations
                         .IsRequired();
 
                     b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("EduTaskVLE.Models.QuestionOption", b =>
+                {
+                    b.HasOne("EduTaskVLE.Models.Question", "Question")
+                        .WithMany("Options")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Question");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.Quiz", b =>
@@ -756,9 +896,23 @@ namespace EduTaskVLE.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("EduTaskVLE.Models.SubjectAllocation", "SubjectAllocation")
+                        .WithMany()
+                        .HasForeignKey("SubjectAllocationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("EduTaskVLE.Models.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Class");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Subject");
+
+                    b.Navigation("SubjectAllocation");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.QuizAnswer", b =>
@@ -804,8 +958,34 @@ namespace EduTaskVLE.Migrations
                     b.HasOne("EduTaskVLE.Models.ApplicationUser", "Teacher")
                         .WithMany()
                         .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("EduTaskVLE.Models.SubjectAllocation", b =>
+                {
+                    b.HasOne("EduTaskVLE.Models.Class", "Class")
+                        .WithMany("Allocations")
+                        .HasForeignKey("ClassId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.HasOne("EduTaskVLE.Models.Subject", "Subject")
+                        .WithMany("Allocations")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("EduTaskVLE.Models.ApplicationUser", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Subject");
 
                     b.Navigation("Teacher");
                 });
@@ -874,6 +1054,8 @@ namespace EduTaskVLE.Migrations
 
             modelBuilder.Entity("EduTaskVLE.Models.Class", b =>
                 {
+                    b.Navigation("Allocations");
+
                     b.Navigation("Enrollments");
 
                     b.Navigation("Homeworks");
@@ -884,6 +1066,8 @@ namespace EduTaskVLE.Migrations
             modelBuilder.Entity("EduTaskVLE.Models.Question", b =>
                 {
                     b.Navigation("Answers");
+
+                    b.Navigation("Options");
                 });
 
             modelBuilder.Entity("EduTaskVLE.Models.Quiz", b =>
@@ -900,6 +1084,8 @@ namespace EduTaskVLE.Migrations
 
             modelBuilder.Entity("EduTaskVLE.Models.Subject", b =>
                 {
+                    b.Navigation("Allocations");
+
                     b.Navigation("Classes");
                 });
 #pragma warning restore 612, 618

@@ -19,19 +19,23 @@ namespace EduTaskVLE.Data
         public DbSet<Announcement> Announcements { get; set; }
         public DbSet<Quiz> Quizzes { get; set; }
         public DbSet<Question> Questions { get; set; }
+        public DbSet<QuestionOption> QuestionOptions { get; set; }
         public DbSet<QuizAttempt> QuizAttempts { get; set; }
         public DbSet<QuizAnswer> QuizAnswers { get; set; }
         public DbSet<LoginHistory> LoginHistories { get; set; }
+        public DbSet<SubjectAllocation> SubjectAllocations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
+            // ── Class / Subject ─────────────────────────────────────
             builder.Entity<Class>()
                 .HasOne(c => c.Subject)
                 .WithMany(s => s.Classes)
                 .HasForeignKey(c => c.SubjectId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);
 
             builder.Entity<Class>()
                 .HasOne(c => c.Teacher)
@@ -45,6 +49,41 @@ namespace EduTaskVLE.Data
                 .HasForeignKey(s => s.TeacherId)
                 .OnDelete(DeleteBehavior.NoAction);
 
+            // Same class name cannot repeat within one form
+            builder.Entity<Class>()
+                .HasIndex(c => new { c.FormLevel, c.ClassName })
+                .IsUnique();
+
+            // Subject names are unique in the master list
+            builder.Entity<Subject>()
+                .HasIndex(s => s.Name)
+                .IsUnique();
+
+            // ── Subject Allocation (Class + Subject + Teacher) ──────
+            builder.Entity<SubjectAllocation>()
+                .HasOne(a => a.Class)
+                .WithMany(c => c.Allocations)
+                .HasForeignKey(a => a.ClassId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<SubjectAllocation>()
+                .HasOne(a => a.Subject)
+                .WithMany(s => s.Allocations)
+                .HasForeignKey(a => a.SubjectId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<SubjectAllocation>()
+                .HasOne(a => a.Teacher)
+                .WithMany()
+                .HasForeignKey(a => a.TeacherId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // One teacher per class-subject pair
+            builder.Entity<SubjectAllocation>()
+                .HasIndex(a => new { a.ClassId, a.SubjectId })
+                .IsUnique();
+
+            // ── Enrollment: a student can be in ONE class only ──────
             builder.Entity<ClassEnrollment>()
                 .HasOne(e => e.Student)
                 .WithMany()
@@ -57,10 +96,22 @@ namespace EduTaskVLE.Data
                 .HasForeignKey(e => e.ClassId)
                 .OnDelete(DeleteBehavior.NoAction);
 
+            builder.Entity<ClassEnrollment>()
+                .HasIndex(e => e.StudentId)
+                .IsUnique();
+
+            // ── Homework / Notes ────────────────────────────────────
             builder.Entity<Homework>()
                 .HasOne(h => h.Class)
                 .WithMany(c => c.Homeworks)
                 .HasForeignKey(h => h.ClassId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);
+
+            builder.Entity<Homework>()
+                .HasOne(h => h.SubjectAllocation)
+                .WithMany()
+                .HasForeignKey(h => h.SubjectAllocationId)
                 .OnDelete(DeleteBehavior.NoAction)
                 .IsRequired(false);
 
@@ -71,6 +122,14 @@ namespace EduTaskVLE.Data
                 .OnDelete(DeleteBehavior.NoAction)
                 .IsRequired(false);
 
+            builder.Entity<Notes>()
+                .HasOne(n => n.SubjectAllocation)
+                .WithMany()
+                .HasForeignKey(n => n.SubjectAllocationId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);
+
+            // ── Announcement ────────────────────────────────────────
             builder.Entity<Announcement>()
                 .HasOne(a => a.PostedBy)
                 .WithMany()
@@ -84,6 +143,7 @@ namespace EduTaskVLE.Data
                 .OnDelete(DeleteBehavior.NoAction)
                 .IsRequired(false);
 
+            // ── Quiz ────────────────────────────────────────────────
             builder.Entity<Quiz>()
                 .HasOne(q => q.CreatedBy)
                 .WithMany()
@@ -97,10 +157,30 @@ namespace EduTaskVLE.Data
                 .OnDelete(DeleteBehavior.NoAction)
                 .IsRequired(false);
 
+            builder.Entity<Quiz>()
+                .HasOne(q => q.Subject)
+                .WithMany()
+                .HasForeignKey(q => q.SubjectId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);
+
+            builder.Entity<Quiz>()
+                .HasOne(q => q.SubjectAllocation)
+                .WithMany()
+                .HasForeignKey(q => q.SubjectAllocationId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);
+
             builder.Entity<Question>()
                 .HasOne(q => q.Quiz)
                 .WithMany(qz => qz.Questions)
                 .HasForeignKey(q => q.QuizId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<QuestionOption>()
+                .HasOne(o => o.Question)
+                .WithMany(q => q.Options)
+                .HasForeignKey(o => o.QuestionId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             builder.Entity<QuizAttempt>()
@@ -126,6 +206,8 @@ namespace EduTaskVLE.Data
                 .WithMany(q => q.Answers)
                 .HasForeignKey(a => a.QuestionId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            // ── Login history ───────────────────────────────────────
             builder.Entity<LoginHistory>()
                 .HasOne(l => l.User)
                 .WithMany()

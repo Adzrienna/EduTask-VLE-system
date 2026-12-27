@@ -3,7 +3,11 @@
 }
 
 <h2>Manage Students — @ViewBag.Class.ClassName</h2>
-<p class="text-muted">Subject: @ViewBag.Class.Subject?.Name</p>
+<p class="text-muted">
+    Form @ViewBag.Class.FormLevel |
+    Subject: @ViewBag.Class.Subject?.Name |
+    Teacher: @(ViewBag.Class.Teacher?.FullName ?? "Unassigned")
+</p>
 
 @if (TempData["SuccessMessage"] != null)
 {
@@ -21,7 +25,7 @@
 }
 
 <div class="row g-4">
-    @* ✅ All Students — Add to class *@
+    @* ✅ All Students *@
     <div class="col-md-6">
         <div class="card shadow-sm">
             <div class="card-header bg-primary text-white">
@@ -43,7 +47,9 @@
                             .Contains(student.Id);
                             <tr class="@(isEnrolled ? "table-success" : "")">
                                 <td>@student.FullName</td>
-                                <td>@student.Email</td>
+                                <td>
+                                    <small>@student.Email</small>
+                                </td>
                                 <td>
                                     @if (!isEnrolled)
                                     {
@@ -60,7 +66,9 @@
                                     }
                                     else
                                     {
-                                        <span class="badge bg-success">Enrolled</span>
+                                        <span class="badge bg-success">
+                                            Enrolled
+                                        </span>
                                     }
                                 </td>
                             </tr>
@@ -71,11 +79,11 @@
         </div>
     </div>
 
-    @* ✅ Enrolled Students — Remove from class *@
+    @* ✅ Enrolled Students *@
     <div class="col-md-6">
         <div class="card shadow-sm">
             <div class="card-header bg-success text-white">
-                Enrolled Students (@ViewBag.Class.Enrollments.Count)
+                Enrolled (@ViewBag.Class.Enrollments.Count)
             </div>
             <div class="card-body p-0">
                 @if (ViewBag.Class.Enrollments.Count == 0)
@@ -98,10 +106,14 @@
                                 <tr>
                                     <td>@enrollment.Student?.FullName</td>
                                     <td>
-                                        @enrollment.EnrolledAt.ToString("yyyy-MM-dd")
+                                        <small>
+                                            @enrollment.EnrolledAt
+                                            .ToString("dd MMM yyyy")
+                                        </small>
                                     </td>
                                     <td>
-                                        <form asp-action="RemoveStudent" method="post"
+                                        <form asp-action="RemoveStudent"
+                                              method="post"
                                               onsubmit="return confirm('Remove this student?')">
                                             <input type="hidden" name="classId"
                                                    value="@ViewBag.Class.Id" />

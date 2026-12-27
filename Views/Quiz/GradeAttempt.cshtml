@@ -1,0 +1,107 @@
+﻿@model EduTaskVLE.Models.QuizAttempt
+@{
+    ViewData["Title"] = "Grade Attempt";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>📝 Grade — @Model.Student?.FullName</h2>
+        <p class="text-muted mb-0">
+            @Model.Quiz?.Title |
+            Submitted: @Model.SubmittedAt.ToString("dd MMM yyyy HH:mm")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Results" asp-route-id="@Model.QuizId"
+           class="btn btn-secondary">
+            Back to Results
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@{
+    int qNum = 1;
+}
+@foreach (var answer in Model.Answers
+    .OrderBy(a => a.Question!.OrderIndex))
+{
+    var q = answer.Question!;
+    var isManual = q.QuestionType == "ShortAnswer"
+        || q.QuestionType == "Paragraph";
+
+    <div class="card shadow-sm mb-3
+            @(answer.IsCorrect == true ? "border-success" :
+                   answer.IsCorrect == false ? "border-danger" : "border-warning")">
+                                                                                 <div class="card-header d-flex justify-content-between">
+                                                                                     <span class="fw-semibold">
+                                                                                         Q@qNum. @q.QuestionText
+                                                                                         <span class="badge bg-secondary ms-1">@q.QuestionType</span>
+                                                                                     </span>
+                                                                                     <span class="badge bg-primary">@q.Points pt(s)</span>
+                                                                                 </div>
+                                                                                 <div class="card-body">
+                                                                                     <p class="mb-1">
+                                                                                         <strong>Student Answer:</strong>
+                @(string.IsNullOrEmpty(answer.AnswerText)
+                            ? "(No answer)" : answer.AnswerText)
+        </p>
+
+        @if (!isManual)
+            {
+                <p class="mb-1">
+                    <strong>Result:</strong>
+                    @if (answer.IsCorrect == true)
+                    {
+                        <span class="text-success fw-bold">✅ Correct</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger fw-bold">❌ Wrong</span>
+                    }
+                    — @answer.PointsAwarded / @q.Points pts
+                </p>
+            }
+            else
+            {
+                @* Manual grading form *@
+                <form asp-action="GradeAnswer" method="post" class="mt-2">
+                    <input type="hidden" name="answerId" value="@answer.Id" />
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="small fw-semibold">
+                                Points (max @q.Points)
+                            </label>
+                            <input name="pointsAwarded" type="number"
+                                   class="form-control form-control-sm"
+                                   value="@answer.PointsAwarded"
+                                   min="0" max="@q.Points" />
+                        </div>
+                        <div class="col-md-7">
+                            <label class="small fw-semibold">
+                                Feedback (optional)
+                            </label>
+                            <input name="teacherFeedback" class="form-control form-control-sm"
+                                   value="@answer.TeacherFeedback"
+                                   placeholder="Leave feedback..." />
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit"
+                                    class="btn btn-success btn-sm w-100">
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+    qNum++;
+}

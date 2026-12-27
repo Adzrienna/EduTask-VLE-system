@@ -1,0 +1,128 @@
+﻿@model IEnumerable<EduTaskVLE.Models.ImportResultViewModel>
+@{
+    ViewData["Title"] = "Import Results";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📋 Import Results</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="ImportUsers" class="btn btn-outline-primary">
+            Import Another File
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+@{
+    var successful = Model.Where(r => r.Success).ToList();
+    var failed = Model.Where(r => !r.Success).ToList();
+}
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card text-white bg-success shadow-sm">
+            <div class="card-body text-center">
+                <h4>@successful.Count</h4>
+                <small>Accounts Created</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger shadow-sm">
+            <div class="card-body text-center">
+                <h4>@failed.Count</h4>
+                <small>Failed</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (successful.Any())
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white d-flex
+                        justify-content-between align-items-center">
+            <span>✅ Successfully Created (@successful.Count)</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Role</th>
+                        <th>Generated Email</th>
+                        <th>Temporary Password</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var item in successful)
+                    {
+                        <tr>
+                            <td>@i</td>
+                            <td>@item.FullName</td>
+                            <td>
+                                <span class="badge bg-@(item.Role == "Teacher" ? "success" : "primary")">
+                                    @item.Role
+                                </span>
+                            </td>
+                            <td><code>@item.GeneratedEmail</code></td>
+                            <td><code>@item.GeneratedPassword</code></td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* ✅ Download credentials as CSV *@
+    <form asp-action="DownloadCredentials" method="post" class="mb-4">
+        <input type="hidden" name="names"
+               value="@string.Join("|", successful.Select(s => s.FullName))" />
+        <input type="hidden" name="emails"
+               value="@string.Join("|", successful.Select(s => s.GeneratedEmail))" />
+        <input type="hidden" name="passwords"
+               value="@string.Join("|", successful.Select(s => s.GeneratedPassword))" />
+        <input type="hidden" name="roles"
+               value="@string.Join("|", successful.Select(s => s.Role))" />
+        <button type="submit" class="btn btn-primary">
+            ⬇️ Download Credentials as CSV
+        </button>
+    </form>
+}
+
+@if (failed.Any())
+{
+    <div class="card shadow-sm border-danger mb-4">
+        <div class="card-header bg-danger text-white">
+            ❌ Failed (@failed.Count)
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Role</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in failed)
+                    {
+                        <tr>
+                            <td>@item.FullName</td>
+                            <td>@item.Role</td>
+                            <td class="text-danger">@item.ErrorMessage</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,33 @@
+﻿@model EduTaskVLE.Models.SubjectAllocation
+@{
+    ViewData["Title"] = "Change Teacher";
+    var teachers = (SelectList)ViewBag.TeacherItems;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning"><h5 class="mb-0">Change Teacher</h5></div>
+            <div class="card-body">
+                <partial name="Alerts" />
+                <dl class="row">
+                    <dt class="col-sm-4">Class</dt>
+                    <dd class="col-sm-8">@Model.Class?.ClassName</dd>
+                    <dt class="col-sm-4">Subject</dt>
+                    <dd class="col-sm-8">@Model.Subject?.Name</dd>
+                    <dt class="col-sm-4">Current teacher</dt>
+                    <dd class="col-sm-8">@Model.Teacher?.FullName</dd>
+                </dl>
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-4">
+                        <label class="fw-semibold">New teacher</label>
+                        <select name="TeacherId" class="form-select" required asp-items="teachers"></select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

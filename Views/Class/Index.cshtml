@@ -1,63 +1,76 @@
 ﻿@model IEnumerable<EduTaskVLE.Models.Class>
 @{
-    ViewData["Title"] = "My Classes";
+    ViewData["Title"] = "Classes";
+    var selForm = (int?)ViewBag.SelectedForm;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>My Classes</h2>
-    @if (ViewBag.SubjectName != null)
-    {
-        <p class="text-muted">
-            Showing classes for subject:
-            <strong>@ViewBag.SubjectName</strong>
-            <a asp-action="Index" class="ms-2 text-sm">View All Classes</a>
-        </p>
-    }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">🏫 Classes</h2>
+        <small class="text-muted">Homeroom groups. Each student belongs to one class.</small>
+    </div>
     <a asp-action="Create" class="btn btn-success">+ Create Class</a>
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
+<partial name="Alerts" />
+
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a asp-action="Index" class="btn btn-sm @(selForm == null ? "btn-dark" : "btn-outline-dark")">All Forms</a>
+    @foreach (var f in EduTaskVLE.Models.SchoolOptions.Forms)
+    {
+        <a asp-action="Index" asp-route-formLevel="@f"
+           class="btn btn-sm @(selForm == f ? "btn-dark" : "btn-outline-dark")">Form @f</a>
+    }
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No classes yet. Create your first class!</div>
+    <div class="alert alert-info">No classes found. Click <strong>Create Class</strong> to add one.</div>
 }
 else
 {
-    <div class="row g-4">
-        @foreach (var cls in Model)
-        {
-            <div class="col-md-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header bg-success text-white">
-                        <h5 class="mb-0">@cls.ClassName</h5>
-                        <small>@cls.Subject?.Name</small>
-                    </div>
-                    <div class="card-body">
-                        <p>
-                            <strong>Students Enrolled:</strong>
-                            @cls.Enrollments.Count
-                        </p>
-                    </div>
-                    <div class="card-footer d-flex gap-2 flex-wrap">
-                        <a asp-action="ManageStudents" asp-route-id="@cls.Id"
-                           class="btn btn-primary btn-sm">Manage Students</a>
-                        <a asp-action="Delete" asp-route-id="@cls.Id"
-                           class="btn btn-danger btn-sm">Delete</a>
-                    </div>
-                </div>
+    foreach (var group in Model.GroupBy(c => c.FormLevel).OrderBy(g => g.Key))
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white fw-bold d-flex justify-content-between"
+                 style="background-color:#1a73e8;">
+                <span>Form @group.Key</span>
+                <span class="badge bg-light text-primary">@group.Count() class(es)</span>
             </div>
-        }
-    </div>
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Class</th>
+                        <th>Students</th>
+                        <th>Subjects</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cls in group)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@cls.ClassName</td>
+                            <td><span class="badge bg-primary">@cls.Enrollments.Count students</span></td>
+                            <td>
+                                <a asp-controller="Allocation" asp-action="Index" asp-route-classId="@cls.Id"
+                                   class="badge bg-success text-decoration-none">@cls.Allocations.Count subjects</a>
+                            </td>
+                            <td>
+                                <a asp-action="ManageStudents" asp-route-id="@cls.Id" class="btn btn-primary btn-sm">Students</a>
+                                <a asp-action="Edit" asp-route-id="@cls.Id" class="btn btn-warning btn-sm">Edit</a>
+                                <form asp-action="Delete" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this class?')">
+                                    <input type="hidden" name="id" value="@cls.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 }
 
-<div class="mt-4">
-    <a asp-controller="TeacherDashboard" asp-action="Index"
-       class="btn btn-secondary">Back to Dashboard</a>
-</div>
+<a asp-controller="AdminDashboard" asp-action="Index" class="btn btn-secondary mt-2">Back to Dashboard</a>

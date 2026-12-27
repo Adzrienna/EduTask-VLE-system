@@ -3,53 +3,56 @@
     ViewData["Title"] = "Subjects";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>My Subjects</h2>
-    <a asp-action="Create" class="btn btn-success">+ Add Subject</a>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">📖 Subjects</h2>
+        <small class="text-muted">The school's subject list. Teachers are assigned per class in Subject Allocation.</small>
+    </div>
+    <a asp-action="Create" class="btn btn-success">+ Add Subjects</a>
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
+<partial name="Alerts" />
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No subjects yet. Add your first subject!</div>
+    <div class="alert alert-info">
+        No subjects yet. Click <strong>Add Subjects</strong> and tick the subjects your school teaches.
+    </div>
 }
 else
 {
-    <div class="row g-4">
-        @foreach (var subject in Model)
-        {
-            <div class="col-md-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">@subject.Name</h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="text-muted">@subject.Description</p>
-                        <p><strong>Classes:</strong> @subject.Classes.Count</p>
-                    </div>
-                    <div class="card-footer d-flex gap-2">
-                        <a asp-action="Edit" asp-route-id="@subject.Id"
-                           class="btn btn-warning btn-sm">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@subject.Id"
-                           class="btn btn-danger btn-sm">Delete</a>
-                        <a asp-controller="Class" asp-action="Index"
-                           asp-route-subjectId="@subject.Id"
-                           class="btn btn-info btn-sm">View Classes</a>
-                    </div>
-                </div>
-            </div>
-        }
+    <div class="card shadow-sm">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Subject</th>
+                    <th>Description</th>
+                    <th class="text-center">Allocated to</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@s.Name</td>
+                        <td class="text-muted small">@s.Description</td>
+                        <td class="text-center">
+                            <span class="badge bg-primary">@s.Allocations.Count class(es)</span>
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-warning btn-sm">Edit</a>
+                            <form asp-action="Delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this subject?')">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 }
 
-<div class="mt-4">
-    <a asp-controller="TeacherDashboard" asp-action="Index"
-       class="btn btn-secondary">Back to Dashboard</a>
-</div>
+<a asp-controller="AdminDashboard" asp-action="Index" class="btn btn-secondary mt-3">Back to Dashboard</a>

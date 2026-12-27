@@ -1,37 +1,42 @@
 ﻿@model EduTaskVLE.Models.Announcement
 @{
     ViewData["Title"] = "Edit Announcement";
+    var classes = ViewBag.Classes as List<EduTaskVLE.Models.Class>
+                  ?? new List<EduTaskVLE.Models.Class>();
 }
 
-<div class="row justify-content-center mt-4">
+<div class="row justify-content-center mt-3">
     <div class="col-md-7">
         <div class="card shadow">
             <div class="card-header bg-warning">
                 <h5 class="mb-0">✏️ Edit Announcement</h5>
             </div>
             <div class="card-body">
+                <partial name="Alerts" />
+
                 <form asp-action="Edit" method="post">
                     <input type="hidden" asp-for="Id" />
 
-                    <div class="form-group mb-3">
-                        <label class="fw-semibold">Title</label>
+                    <div class="mb-3">
+                        <label asp-for="Title" class="fw-semibold"></label>
                         <input asp-for="Title" class="form-control" required />
                         <span asp-validation-for="Title" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label class="fw-semibold">Content</label>
-                        <textarea asp-for="Content" class="form-control"
-                                  rows="4" required></textarea>
+                    <div class="mb-3">
+                        <label asp-for="Content" class="fw-semibold"></label>
+                        <textarea asp-for="Content" class="form-control" rows="4" required></textarea>
                         <span asp-validation-for="Content" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label class="fw-semibold">Type</label>
-                        <select asp-for="Type" class="form-control" id="typeSelect"
-                                onchange="toggleClassSelect()">
+                    <div class="mb-3">
+                        <label asp-for="Type" class="fw-semibold"></label>
+                        <select asp-for="Type" id="typeSelect" class="form-select" onchange="toggleClass()">
                             <option value="School">🏫 School</option>
-                            <option value="Class">📚 Class</option>
+                            @if (User.IsInRole("Teacher"))
+                            {
+                                <option value="Class">📚 Class</option>
+                            }
                             @if (User.IsInRole("Admin"))
                             {
                                 <option value="System">🔧 System</option>
@@ -39,37 +44,24 @@
                         </select>
                     </div>
 
-                    <div class="form-group mb-3" id="classSelectDiv"
-                         style="display: @(Model.Type == "Class" ? "block" : "none")">
+                    <div class="mb-3" id="classBox" style="display:none;">
                         <label class="fw-semibold">Class</label>
-                        <select asp-for="ClassId" class="form-control">
-                            <option value="">-- Select Class --</option>
-                            @if (ViewBag.Classes != null)
+                        <select asp-for="ClassId" id="classSelect" class="form-select">
+                            <option value="">-- Select class --</option>
+                            @foreach (var c in classes)
                             {
-                                @foreach (var cls in ViewBag.Classes)
-                                {
-                                    <option value="@cls.Id"
-                                            selected="@(Model.ClassId == cls.Id)">
-                                        @cls.ClassName — @cls.Subject?.Name
-                                    </option>
-                                }
+                                <option value="@c.Id">@c.ClassName</option>
                             }
                         </select>
                     </div>
 
-                    <div class="form-group mb-3">
-                        <div class="form-check">
-                            <input asp-for="IsActive" class="form-check-input" />
-                            <label class="form-check-label">Active</label>
-                        </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">Active</label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">
-                        Save Changes
-                    </button>
-                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
-                        Cancel
-                    </a>
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
                 </form>
             </div>
         </div>
@@ -78,13 +70,11 @@
 
 @section Scripts {
     <script>
-        function toggleClassSelect() {
-            var type = document.getElementById('typeSelect').value;
-            var classDiv = document.getElementById('classSelectDiv');
-            classDiv.style.display = type === 'Class' ? 'block' : 'none';
+        function toggleClass() {
+            var isClass = document.getElementById('typeSelect').value === 'Class';
+            document.getElementById('classBox').style.display = isClass ? 'block' : 'none';
+            document.getElementById('classSelect').required = isClass;
         }
+        toggleClass();
     </script>
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
 }

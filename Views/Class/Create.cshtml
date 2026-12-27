@@ -1,38 +1,67 @@
 ﻿@{
     ViewData["Title"] = "Create Class";
+    var forms = (SelectList)ViewBag.FormItems;
+    var streams = (SelectList)ViewBag.StreamItems;
 }
 
 <div class="row justify-content-center mt-4">
     <div class="col-md-6">
         <div class="card shadow">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0">Create New Class</h5>
+            <div class="card-header text-white" style="background-color:#1a73e8;">
+                <h5 class="mb-0">Create Class</h5>
             </div>
             <div class="card-body">
+                <partial name="Alerts" />
                 <form asp-action="Create" method="post">
-                    <div class="form-group mb-3">
-                        <label>Class Name</label>
-                        <input name="ClassName" class="form-control"
-                               placeholder="e.g. 3A, 3B, Group 1" required />
-                    </div>
-                    <div class="form-group mb-3">
-                        <label>Subject</label>
-                        <select name="SubjectId" class="form-control" required>
-                            <option value="">-- Select Subject --</option>
-                            @foreach (var subject in ViewBag.Subjects)
-                            {
-                                <option value="@subject.Id">@subject.Name</option>
-                            }
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Form</label>
+                        <select name="FormLevel" id="formSelect" class="form-select" required
+                                onchange="previewName()" asp-items="forms">
+                            <option value="">-- Select Form --</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">
-                        Create Class
-                    </button>
-                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
-                        Cancel
-                    </a>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Class name</label>
+                        <select name="StreamName" id="streamSelect" class="form-select" required
+                                onchange="previewName()" asp-items="streams">
+                            <option value="">-- Select class name --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="otherBox" style="display:none;">
+                        <label class="fw-semibold">New class name</label>
+                        <input name="OtherStream" id="otherInput" class="form-control" maxlength="40"
+                               placeholder="e.g. Kenanga" oninput="previewName()" />
+                    </div>
+
+                    <div class="alert alert-light border">
+                        Class will be named: <strong id="namePreview">-</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Create Class</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function previewName() {
+            var form = document.getElementById('formSelect').value;
+            var stream = document.getElementById('streamSelect').value;
+            var name = stream;
+            if (stream === '__other') {
+                document.getElementById('otherBox').style.display = 'block';
+                name = document.getElementById('otherInput').value.trim();
+            } else {
+                document.getElementById('otherBox').style.display = 'none';
+            }
+            document.getElementById('namePreview').innerText = (form && name) ? (form + ' ' + name) : '-';
+        }
+        previewName();
+    </script>
+}

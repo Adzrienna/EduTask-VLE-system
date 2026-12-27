@@ -12,21 +12,23 @@ namespace EduTaskVLE.Models
         [Required]
         public string QuestionText { get; set; } = string.Empty;
 
+        // ✅ Question type
+        // "MCQ", "Checkbox", "Dropdown", "ShortAnswer", "Paragraph"
         [Required]
-        public string OptionA { get; set; } = string.Empty;
+        public string QuestionType { get; set; } = "MCQ";
 
-        [Required]
-        public string OptionB { get; set; } = string.Empty;
+        // ✅ Points for this question
+        public int Points { get; set; } = 1;
 
-        [Required]
-        public string OptionC { get; set; } = string.Empty;
+        // ✅ Order/sequence number
+        public int OrderIndex { get; set; } = 0;
 
-        [Required]
-        public string OptionD { get; set; } = string.Empty;
+        // ✅ For MCQ, Checkbox, Dropdown — options stored as list
+        public List<QuestionOption> Options { get; set; } = new();
 
-        //  "A", "B", "C", or "D"
-        [Required]
-        public string CorrectAnswer { get; set; } = string.Empty;
+        // ✅ For ShortAnswer and Paragraph — no options needed
+        // ✅ For MCQ and Dropdown — only one correct answer
+        // ✅ For Checkbox — multiple correct answers marked on options
 
         public List<QuizAnswer> Answers { get; set; } = new();
     }

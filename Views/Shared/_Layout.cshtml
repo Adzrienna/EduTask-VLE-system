@@ -70,17 +70,20 @@
 
                         @if (User.Identity!.IsAuthenticated)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Homework" asp-action="Index">
-                                    📝 Homework
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Notes" asp-action="Index">
-                                    📚 Notes
-                                </a>
-                            </li>
+                            @* ✅ Hide Homework and Notes from Admin *@
+                            @if (!User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Homework" asp-action="Index">
+                                        📝 Homework
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Notes" asp-action="Index">
+                                        📚 Notes
+                                    </a>
+                                </li>
+                            }
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Announcement" asp-action="Index">
                                     📢 Announcements
@@ -94,15 +97,6 @@
                                     </a>
                                 </li>
                             }
-                            @if (User.IsInRole("Teacher") )
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Quiz" asp-action="Index">
-                                        📊 Quizzes
-                                    </a>
-                                </li>
-                            }
-
                             @if (User.IsInRole("Teacher"))
                             {
                                 <li class="nav-item dropdown">
@@ -113,13 +107,8 @@
                                     <ul class="dropdown-menu">
                                         <li>
                                             <a class="dropdown-item"
-                                               asp-controller="Subject" asp-action="Index">
-                                                📖 My Subjects
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item"
-                                               asp-controller="Class" asp-action="Index">
+                                               asp-controller="TeacherDashboard"
+                                               asp-action="MyClasses">
                                                 🏫 My Classes
                                             </a>
                                         </li>
@@ -140,6 +129,47 @@
                                             <a class="dropdown-item"
                                                asp-controller="Quiz" asp-action="Create">
                                                 + Create Quiz
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#"
+                                       data-bs-toggle="dropdown">
+                                        ⚙️ Manage
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Subject" asp-action="Index">
+                                                📖 Subjects
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Class" asp-action="Index">
+                                                🏫 Classes
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Allocation" asp-action="Index">
+                                                🔗 Subject Allocation
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="AdminDashboard" asp-action="CreateUser">
+                                                ➕ Create User
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="AdminDashboard" asp-action="ImportUsers">
+                                                📂 Import Users
                                             </a>
                                         </li>
                                     </ul>

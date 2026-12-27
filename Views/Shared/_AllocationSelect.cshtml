@@ -1,0 +1,27 @@
+﻿@{
+    var allocations = ViewBag.Allocations as List<EduTaskVLE.Models.SubjectAllocation>
+                      ?? new List<EduTaskVLE.Models.SubjectAllocation>();
+    object selectedObj = ViewBag.SelectedAllocation;
+    int? selected = selectedObj is int sel ? sel : (int?)null;
+}
+<div class="mb-3">
+    <label class="fw-semibold">Class and subject</label>
+    <select name="SubjectAllocationId" class="form-select" required>
+        <option value="">-- Select class and subject --</option>
+        @foreach (var a in allocations)
+        {
+            if (selected == a.Id)
+            {
+                <option value="@a.Id" selected>@a.Class?.ClassName - @a.Subject?.Name</option>
+            }
+            else
+            {
+                <option value="@a.Id">@a.Class?.ClassName - @a.Subject?.Name</option>
+            }
+        }
+    </select>
+    @if (!allocations.Any())
+    {
+        <small class="text-danger">You have no allocated classes yet. Please ask the administrator.</small>
+    }
+</div>

@@ -20,5 +20,7 @@ namespace EduTaskVLE.Models
         // ✅ Nullable — so existing records don't break
         public int? ClassId { get; set; }
         public Class? Class { get; set; }
+        public int? SubjectAllocationId { get; set; }
+        public SubjectAllocation? SubjectAllocation { get; set; }
     }
 }

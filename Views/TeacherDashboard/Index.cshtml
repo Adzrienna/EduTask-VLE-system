@@ -4,80 +4,121 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Welcome, @Model.FullName 👋</h2>
-    <span class="badge bg-success fs-6">Teacher</span>
+    <div>
+        <h2 class="fw-bold mb-0">Welcome, @Model.FullName 👋</h2>
+        <small class="text-muted">Teacher Portal — EduTask VLE</small>
+    </div>
+    <span class="badge bg-success fs-6 px-3 py-2">Teacher</span>
 </div>
 
-@* Summary Cards *@
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card text-white bg-primary shadow">
-            <div class="card-body">
-                <h5 class="card-title">Total Homework</h5>
-                <h2>@Model.TotalHomework</h2>
-                <a asp-controller="Homework" asp-action="Index"
-                   class="text-white text-decoration-underline">View All</a>
-            </div>
-        </div>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-success shadow">
-            <div class="card-body">
-                <h5 class="card-title">Total Notes</h5>
-                <h2>@Model.TotalNotes</h2>
-                <a asp-controller="Notes" asp-action="Index"
-                   class="text-white text-decoration-underline">View All</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-warning shadow">
-            <div class="card-body">
-                <h5 class="card-title">Quizzes</h5>
-                <h2>@Model.TotalQuizzes</h2>
-                <a asp-controller="Quiz" asp-action="Index"
-                   class="text-white text-decoration-underline">View All</a>
-            </div>
-        </div>
-    </div>
+}
 
-    <div class="col-md-3">
-        <div class="card text-white bg-secondary shadow">
-            <div class="card-body">
-                <h5 class="card-title">Announcements</h5>
-                <h2>@Model.TotalAnnouncements</h2>
-                <a asp-controller="Announcement" asp-action="Index"
-                   class="text-white text-decoration-underline">View All</a>
+@* ✅ Summary Cards — clickable *@
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <a asp-controller="TeacherDashboard" asp-action="MyClasses"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #1a73e8 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">🏫</div>
+                    <h6 class="fw-bold text-dark">My Classes</h6>
+                    <span class="badge bg-primary">View students</span>
+                </div>
             </div>
-        </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Homework" asp-action="Index"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #28a745 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">📝</div>
+                    <h6 class="fw-bold text-dark">Homework</h6>
+                    <span class="badge bg-success">
+                        @Model.TotalHomework total
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Notes" asp-action="Index"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #ffc107 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">📚</div>
+                    <h6 class="fw-bold text-dark">Notes</h6>
+                    <span class="badge bg-warning text-dark">
+                        @Model.TotalNotes uploaded
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Quiz" asp-action="Index"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #dc3545 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">📊</div>
+                    <h6 class="fw-bold text-dark">Quizzes</h6>
+                    <span class="badge bg-danger">
+                        @Model.TotalQuizzes created
+                    </span>
+                </div>
+            </div>
+        </a>
     </div>
 </div>
 
- @* Quick Actions *@
-<div class="row mb-4">
-    <div class="col">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Quick Actions</h5>
-                <a asp-controller="Homework" asp-action="Create"
-                   class="btn btn-primary me-2">+ Add Homework</a>
-                <a asp-controller="Notes" asp-action="Create"
-                   class="btn btn-success me-2">+ Upload Note</a>
-                <a asp-controller="Quiz" asp-action="Create"
-                   class="btn btn-warning me-2">+ Create Quiz</a>
-                <a asp-controller="Announcement" asp-action="Create"
-                   class="btn btn-secondary">+ Announcement</a>
-            </div>
-        </div>
+@* ✅ Quick Actions *@
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-bold text-white"
+         style="background-color:#1a73e8;">
+        ⚡ Quick Actions
+    </div>
+    <div class="card-body d-flex gap-3 flex-wrap">
+        <a asp-controller="Homework" asp-action="Create"
+           class="btn btn-outline-primary">
+            + Add Homework
+        </a>
+        <a asp-controller="Notes" asp-action="Create"
+           class="btn btn-outline-success">
+            + Upload Note
+        </a>
+        <a asp-controller="Quiz" asp-action="Create"
+           class="btn btn-outline-warning">
+            + Create Quiz
+        </a>
+        <a asp-controller="Announcement" asp-action="Create"
+           class="btn btn-outline-secondary">
+            + Post Announcement
+        </a>
     </div>
 </div>
 
-@* Recent Homework*@ 
-<div class="row mb-4">
+<div class="row g-4 mb-4">
+
+    @* ✅ Recent Homework *@
     <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                Recent Homework
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold text-white bg-success d-flex
+                        justify-content-between">
+                <span>📝 Recent Homework</span>
+                <a asp-controller="Homework" asp-action="Index"
+                   class="text-white text-decoration-underline small">
+                    View All
+                </a>
             </div>
             <div class="card-body p-0">
                 @if (!Model.RecentHomework.Any())
@@ -87,23 +128,28 @@
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Title</th>
-                                <th>Due Date</th>
-                                <th></th>
-                            </tr>
-                        </thead>
                         <tbody>
                             @foreach (var hw in Model.RecentHomework)
                             {
+                                var daysLeft =
+                                (hw.DueDate - DateTime.Today).Days;
+                                var bc = daysLeft <= 2 ? "danger"
+                                : daysLeft <= 5 ? "warning"
+                                : "success";
                                 <tr>
-                                    <td>@hw.Title</td>
-                                    <td>@hw.DueDate.ToShortDateString()</td>
                                     <td>
-                                        <a asp-controller="Homework" asp-action="Edit"
-                                           asp-route-id="@hw.Id"
-                                           class="btn btn-warning btn-sm">Edit</a>
+                                        <span class="fw-semibold">
+                                            @hw.Title
+                                        </span>
+                                        <br />
+                                        <small class="text-muted">
+                                            @hw.Class?.ClassName
+                                        </small>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-@bc">
+                                            @hw.DueDate.ToShortDateString()
+                                        </span>
                                     </td>
                                 </tr>
                             }
@@ -114,11 +160,18 @@
         </div>
     </div>
 
-    @*  Recent Notes *@
+    @* ✅ Recent Notes *@
     <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-success text-white">
-                Recent Notes
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold text-white"
+                 style="background-color:#1a73e8;">
+                <div class="d-flex justify-content-between">
+                    <span>📚 Recent Notes</span>
+                    <a asp-controller="Notes" asp-action="Index"
+                       class="text-white text-decoration-underline small">
+                        View All
+                    </a>
+                </div>
             </div>
             <div class="card-body p-0">
                 @if (!Model.RecentNotes.Any())
@@ -128,23 +181,24 @@
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Title</th>
-                                <th>Date</th>
-                                <th></th>
-                            </tr>
-                        </thead>
                         <tbody>
                             @foreach (var note in Model.RecentNotes)
                             {
                                 <tr>
-                                    <td>@note.Title</td>
-                                    <td>@note.UploadDate.ToString("yyyy-MM-dd")</td>
                                     <td>
-                                        <a asp-controller="Notes" asp-action="Edit"
-                                           asp-route-id="@note.Id"
-                                           class="btn btn-warning btn-sm">Edit</a>
+                                        <span class="fw-semibold">
+                                            @note.Title
+                                        </span>
+                                        <br />
+                                        <small class="text-muted">
+                                            @note.Class?.ClassName
+                                        </small>
+                                    </td>
+                                    <td class="text-end">
+                                        <small class="text-muted">
+                                            @note.UploadDate
+                                            .ToString("dd MMM")
+                                        </small>
                                     </td>
                                 </tr>
                             }
@@ -155,51 +209,56 @@
         </div>
     </div>
 </div>
-@* Recent Quizzes *@
-<div class="card shadow-sm border-warning mb-4">
-    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
-        <span>📝 Recent Quizzes</span>
-        <a asp-controller="Quizzes" asp-action="Index"
-           class="btn btn-sm btn-dark">
+
+@* ✅ Recent Quizzes *@
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-bold text-white bg-danger d-flex
+                justify-content-between">
+        <span>📊 Recent Quizzes</span>
+        <a asp-controller="Quiz" asp-action="Index"
+           class="text-white text-decoration-underline small">
             View All
         </a>
     </div>
-
     <div class="card-body p-0">
         @if (!Model.RecentQuizzes.Any())
         {
-            <p class="p-3 text-muted">No quizzes available yet.</p>
+            <p class="p-3 text-muted">No quizzes created yet.</p>
         }
         else
         {
             <table class="table table-sm mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Quiz</th>
+                        <th>Title</th>
                         <th>Class</th>
-                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Attempts</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var quiz in Model.RecentQuizzes)
                     {
+                        var status =
+                        EduTaskVLE.Models.QuizStatus.GetStatus(quiz);
+                        var bc =
+                        EduTaskVLE.Models.QuizStatus.GetBadgeColor(status);
                         <tr>
-                            <td>@quiz.Title</td>
+                            <td class="fw-semibold">@quiz.Title</td>
                             <td>
-                                <small class="text-muted">
-                                    @quiz.Class?.ClassName
-                                </small>
+                                <small>@quiz.Class?.ClassName</small>
                             </td>
                             <td>
-                                @quiz.CreatedAt.ToString("yyyy-MM-dd")
+                                <span class="badge bg-@bc">@status</span>
                             </td>
+                            <td>@quiz.Attempts.Count</td>
                             <td>
-                                <a asp-controller="Quizzes"
-                                   asp-action="Details"
+                                <a asp-controller="Quiz"
+                                   asp-action="Results"
                                    asp-route-id="@quiz.Id"
-                                   class="btn btn-warning btn-sm">
-                                    Open
+                                   class="btn btn-info btn-sm">
+                                    Results
                                 </a>
                             </td>
                         </tr>
@@ -208,40 +267,52 @@
             </table>
         }
     </div>
+</div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
-            <span>📢 Recent Announcements</span>
-
-            <a asp-controller="Announcement"
-               asp-action="Index"
-               class="btn btn-sm btn-light text-dark">
-                View All
-            </a>
-        </div>
-
-        <div class="card-body p-0">
-            @if (!Model.RecentAnnouncements.Any())
+@* ✅ Recent Announcements *@
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-bold text-white d-flex
+                justify-content-between"
+         style="background-color:#6f42c1;">
+        <span>📢 Recent Announcements</span>
+        <a asp-controller="Announcement" asp-action="Index"
+           class="text-white text-decoration-underline small">
+            View All
+        </a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.RecentAnnouncements.Any())
+        {
+            <p class="p-3 text-muted">No announcements yet.</p>
+        }
+        else
+        {
+            @foreach (var a in Model.RecentAnnouncements)
             {
-                <p class="p-3 text-muted">No announcements yet.</p>
+                <div class="px-3 py-2 border-bottom">
+                    <h6 class="fw-bold mb-0">@a.Title</h6>
+                    <small class="text-muted">
+                        @a.CreatedAt.ToString("dd MMM yyyy")
+                    </small>
+                </div>
             }
-            else
-            {
-                @foreach (var a in Model.RecentAnnouncements)
-                {
-                    <div class="p-3 border-bottom">
-                        <h6 class="fw-bold">@a.Title</h6>
-                        <p class="text-muted mb-1">@a.Content</p>
-                        <small class="text-muted">
-                            @a.CreatedAt.ToString("dd MMM yyyy")
-                        </small>
-                    </div>
-                }
-            }
-        </div>
+        }
     </div>
 </div>
+
 @* Logout *@
-<form asp-controller="Account" asp-action="Logout" method="post" class="mt-3">
+<form asp-controller="Account" asp-action="Logout" method="post">
     <button type="submit" class="btn btn-outline-danger">Logout</button>
 </form>
+
+<style>
+    .card-hover {
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+    }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12) !important;
+        }
+</style>

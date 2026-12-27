@@ -38,7 +38,8 @@ namespace EduTaskVLE.Controllers
                     .Where(h => h.ClassId != null
                         && enrolledClassIds.Contains(h.ClassId.Value))
                     .Include(h => h.Class)
-                        .ThenInclude(c => c!.Subject)
+                    .Include(h => h.SubjectAllocation)
+                        .ThenInclude(a => a!.Subject)
                     .OrderBy(h => h.DueDate)
                     .ToListAsync();
 
@@ -46,9 +47,18 @@ namespace EduTaskVLE.Controllers
             }
             else
             {
+                // Teacher: only homework from their own allocations
+                var myAllocationIds = await _context.SubjectAllocations
+                    .Where(a => a.TeacherId == user!.Id)
+                    .Select(a => a.Id)
+                    .ToListAsync();
+
                 var homeworkList = await _context.Homework
+                    .Where(h => h.SubjectAllocationId != null
+                        && myAllocationIds.Contains(h.SubjectAllocationId.Value))
                     .Include(h => h.Class)
-                        .ThenInclude(c => c!.Subject)
+                    .Include(h => h.SubjectAllocation)
+                        .ThenInclude(a => a!.Subject)
                     .OrderBy(h => h.DueDate)
                     .ToListAsync();
 
@@ -62,12 +72,7 @@ namespace EduTaskVLE.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
 
-            var classes = await _context.Classes
-                .Where(c => c.TeacherId == user!.Id)
-                .Include(c => c.Subject)
-                .ToListAsync();
-
-            ViewBag.Classes = classes;
+            ViewBag.Allocations = await TeacherQueries.ForTeacher(_context, _userManager.GetUserId(User)!);
             return View();
         }
 
@@ -81,6 +86,12 @@ namespace EduTaskVLE.Controllers
 
             ModelState.Remove("FilePath");
             ModelState.Remove("Class");
+            var allocation = await TeacherQueries.FindOwned(
+    _context, homework.SubjectAllocationId, _userManager.GetUserId(User)!);
+            if (allocation == null)
+                ModelState.AddModelError("SubjectAllocationId", "Please choose one of your classes.");
+            else
+                homework.ClassId = allocation.ClassId;
 
             if (file != null && file.Length > 0)
             {
@@ -121,14 +132,9 @@ namespace EduTaskVLE.Controllers
         {
             var hw = await _context.Homework.FindAsync(id);
             if (hw == null) return NotFound();
-
             var user = await _userManager.GetUserAsync(User);
-            var classes = await _context.Classes
-                .Where(c => c.TeacherId == user!.Id)
-                .Include(c => c.Subject)
-                .ToListAsync();
-
-            ViewBag.Classes = classes;
+            ViewBag.Allocations = await TeacherQueries.ForTeacher(_context, _userManager.GetUserId(User)!);
+            ViewBag.SelectedAllocation = hw.SubjectAllocationId;
             return View(hw);
         }
 
@@ -143,6 +149,12 @@ namespace EduTaskVLE.Controllers
             ModelState.Remove("FilePath");
             ModelState.Remove("file");
             ModelState.Remove("Class");
+            var allocation = await TeacherQueries.FindOwned(
+            _context, homework.SubjectAllocationId, _userManager.GetUserId(User)!);
+            if (allocation == null)
+                ModelState.AddModelError("SubjectAllocationId", "Please choose one of your classes.");
+            else
+                homework.ClassId = allocation.ClassId;
 
             if (ModelState.IsValid)
             {
@@ -153,6 +165,7 @@ namespace EduTaskVLE.Controllers
                 existing.Description = homework.Description;
                 existing.DueDate = homework.DueDate;
                 existing.ClassId = homework.ClassId;
+                existing.SubjectAllocationId = homework.SubjectAllocationId;
 
                 if (file != null && file.Length > 0)
                 {
@@ -162,11 +175,7 @@ namespace EduTaskVLE.Controllers
                             "Only PDF or Word documents (.pdf, .doc, .docx) are allowed.");
                         // re-load classes and return view
                         var user2 = await _userManager.GetUserAsync(User);
-                        var classes2 = await _context.Classes
-                            .Where(c => c.TeacherId == user2!.Id)
-                            .Include(c => c.Subject)
-                            .ToListAsync();
-                        ViewBag.Classes = classes2;
+                        ViewBag.Allocations = await TeacherQueries.ForTeacher(_context, _userManager.GetUserId(User)!);
                         return View(homework);
                     }
 
@@ -187,11 +196,7 @@ namespace EduTaskVLE.Controllers
             }
 
             var user = await _userManager.GetUserAsync(User);
-            var classes = await _context.Classes
-                .Where(c => c.TeacherId == user!.Id)
-                .Include(c => c.Subject)
-                .ToListAsync();
-            ViewBag.Classes = classes;
+            ViewBag.Allocations = await TeacherQueries.ForTeacher(_context, _userManager.GetUserId(User)!);
             return View(homework);
         }
 

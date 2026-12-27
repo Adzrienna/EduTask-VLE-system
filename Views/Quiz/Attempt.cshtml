@@ -6,13 +6,14 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
 
-        @*  Timer *@
-        <div class="card shadow-sm mb-4 border-0"
-             style="background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white;">
+        @* Header with timer *@
+        <div class="card shadow-sm mb-4 border-0 text-white"
+             style="background:linear-gradient(135deg,#1a73e8,#0d47a1);">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h4 class="fw-bold mb-0">@Model.Title</h4>
                     <small>
+                        @(Model.Subject?.Name ?? "—") |
                         @(Model.Class?.ClassName ?? "—") |
                         @Model.Questions.Count questions
                     </small>
@@ -29,39 +30,80 @@
         <form asp-action="SubmitAttempt" method="post" id="quizForm">
             <input type="hidden" name="quizId" value="@Model.Id" />
 
-            @for (int i = 0; i < Model.Questions.Count; i++)
+            @{
+                int qNum = 1;
+            }
+            @foreach (var q in Model.Questions.OrderBy(x => x.OrderIndex))
             {
-                var q = Model.Questions[i];
                 <div class="card shadow-sm mb-3">
-                    <div class="card-header fw-semibold">
-                        Question @(i + 1) of @Model.Questions.Count
+                    <div class="card-header fw-semibold d-flex justify-content-between">
+                        <span>Question @qNum of @Model.Questions.Count</span>
+                        <span class="badge bg-primary">@q.Points pt(s)</span>
                     </div>
                     <div class="card-body">
                         <p class="fw-semibold">@q.QuestionText</p>
 
-                        @foreach (var opt in new[]
-                                            {
-                                        ("A", q.OptionA),
-                                        ("B", q.OptionB),
-                                        ("C", q.OptionC),
-                                        ("D", q.OptionD)
-                                        })
+                        @if (q.QuestionType == "MCQ")
                         {
-                            <div class="form-check mb-2 p-2 rounded"
-                                 style="border: 1px solid #dee2e6;">
-                                <input class="form-check-input"
-                                       type="radio"
-                                       name="answers[@q.Id]"
-                                       value="@opt.Item1"
-                                       id="q@(q.Id)_@opt.Item1" />
-                                <label class="form-check-label w-100"
-                                       for="q@(q.Id)_@opt.Item1">
-                                    <strong>@opt.Item1.</strong> @opt.Item2
-                                </label>
-                            </div>
+                            @foreach (var opt in q.Options.OrderBy(o => o.OrderIndex))
+                            {
+                                <div class="form-check mb-2 p-2 rounded"
+                                     style="border:1px solid #dee2e6;">
+                                    <input class="form-check-input" type="radio"
+                                           name="textAnswers[@q.Id]"
+                                           value="@opt.Id"
+                                           id="opt_@opt.Id" />
+                                    <label class="form-check-label w-100"
+                                           for="opt_@opt.Id">
+                                        @opt.OptionText
+                                    </label>
+                                </div>
+                            }
+                        }
+                        else if (q.QuestionType == "Checkbox")
+                        {
+                            @foreach (var opt in q.Options.OrderBy(o => o.OrderIndex))
+                            {
+                                <div class="form-check mb-2 p-2 rounded"
+                                     style="border:1px solid #dee2e6;">
+                                    @* ✅ FIX: Use array notation for checkbox binding *@
+                                    <input class="form-check-input" type="checkbox"
+                                           name="checkboxAnswers[@q.Id]"
+                                           value="@opt.Id"
+                                           id="chk_@opt.Id" />
+                                    <label class="form-check-label w-100"
+                                           for="chk_@opt.Id">
+                                        @opt.OptionText
+                                    </label>
+                                </div>
+                            }
+                        }
+                        else if (q.QuestionType == "Dropdown")
+                        {
+                            <select name="textAnswers[@q.Id]" class="form-control">
+                                <option value="">-- Select --</option>
+                                @foreach (var opt in q.Options.OrderBy(o => o.OrderIndex))
+                                {
+                                    <option value="@opt.Id">@opt.OptionText</option>
+                                }
+                            </select>
+                        }
+                        else if (q.QuestionType == "ShortAnswer")
+                        {
+                            <input type="text"
+                                   name="textAnswers[@q.Id]"
+                                   class="form-control"
+                                   placeholder="Your answer..." />
+                        }
+                        else if (q.QuestionType == "Paragraph")
+                        {
+                            <textarea name="textAnswers[@q.Id]"
+                              class="form-control" rows="4"
+                              placeholder="Your answer..."></textarea>
                         }
                     </div>
                 </div>
+                qNum++;
             }
 
             <div class="d-grid gap-2 mb-4">
@@ -79,27 +121,30 @@
 
 @section Scripts {
     <script>
-        //  Countdown timer
-        var totalSeconds = @Model.TimeLimitMinutes * 60;
+        var totalSeconds = @((int)ViewBag.RemainingSeconds);
+        var submitted = false;
+
+        function render() {
+            var mins = Math.floor(totalSeconds / 60);
+            var secs = totalSeconds % 60;
+            var el = document.getElementById('timer');
+            el.innerText = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+            if (totalSeconds <= 60) { el.style.color = '#ff4444'; }
+        }
+
+        function finish() {
+            if (submitted) { return; }
+            submitted = true;
+            document.getElementById('quizForm').submit();
+        }
+
+        render();
+        if (totalSeconds <= 0) { finish(); }
 
         var timer = setInterval(function () {
             totalSeconds--;
-
-            var mins = Math.floor(totalSeconds / 60);
-            var secs = totalSeconds % 60;
-
-            document.getElementById('timer').innerText =
-                (mins < 10 ? '0' : '') + mins + ':' +
-                (secs < 10 ? '0' : '') + secs;
-
-            if (totalSeconds <= 60)
-                document.getElementById('timer').style.color = '#ff4444';
-
-            if (totalSeconds <= 0) {
-                clearInterval(timer);
-                alert('Time is up! Your quiz will be submitted now.');
-                document.getElementById('quizForm').submit();
-            }
+            render();
+            if (totalSeconds <= 0) { clearInterval(timer); finish(); }
         }, 1000);
     </script>
 }

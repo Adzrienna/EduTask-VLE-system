@@ -1,0 +1,94 @@
+﻿@{
+    ViewData["Title"] = "Allocate Subject";
+    var subjects = (SelectList)ViewBag.SubjectItems;
+    var teachers = (SelectList)ViewBag.TeacherItems;
+    var forms = (SelectList)ViewBag.FormItems;
+    var classes = (List<EduTaskVLE.Models.Class>)ViewBag.Classes;
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-9">
+        <div class="card shadow">
+            <div class="card-header text-white" style="background-color:#1a73e8;">
+                <h5 class="mb-0">Allocate a Subject to Classes</h5>
+            </div>
+            <div class="card-body">
+                <partial name="Alerts" />
+
+                <form asp-action="Create" method="post">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-semibold">1. Subject</label>
+                            <select name="SubjectId" class="form-select" required asp-items="subjects">
+                                <option value="">-- Select Subject --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-semibold">2. Teacher</label>
+                            <select name="TeacherId" class="form-select" required asp-items="teachers">
+                                <option value="">-- Select Teacher --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-2 d-flex justify-content-between align-items-end flex-wrap gap-2">
+                        <div>
+                            <label class="fw-semibold">3. Classes taught by this teacher</label>
+                            <select id="formFilter" class="form-select form-select-sm" onchange="filterClasses()"
+                                    asp-items="forms">
+                                <option value="">Show all forms</option>
+                            </select>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectShown(true)">Select shown</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectShown(false)">Clear</button>
+                        </div>
+                    </div>
+
+                    @if (!classes.Any())
+                    {
+                        <div class="alert alert-warning">No classes yet. Create classes first.</div>
+                    }
+
+                    <div class="row border rounded p-2 mb-4" style="max-height:320px; overflow-y:auto;">
+                        @foreach (var c in classes)
+                        {
+                            <div class="col-md-4 class-item" data-form="@c.FormLevel">
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input" type="checkbox" name="ClassIds"
+                                           value="@c.Id" id="cls_@c.Id" />
+                                    <label class="form-check-label" for="cls_@c.Id">@c.ClassName</label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Allocate</button>
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterClasses() {
+            var f = document.getElementById('formFilter').value;
+            var items = document.querySelectorAll('.class-item');
+            for (var i = 0; i < items.length; i++) {
+                var match = (f === '' || items[i].getAttribute('data-form') === f);
+                items[i].style.display = match ? '' : 'none';
+                if (!match) { items[i].querySelector('input').checked = false; }
+            }
+        }
+        function selectShown(state) {
+            var items = document.querySelectorAll('.class-item');
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].style.display !== 'none') {
+                    items[i].querySelector('input').checked = state;
+                }
+            }
+        }
+    </script>
+}

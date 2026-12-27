@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "Account Created";
+    string roleColor = ViewBag.CreatedRole == "Teacher" ? "success" : "primary";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">✅ Account Created Successfully</h5>
+            </div>
+            <div class="card-body">
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important:</strong> Save these credentials now.
+                    The password will not be shown again.
+                </div>
+
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Full Name</th>
+                        <td>@ViewBag.CreatedName</td>
+                    </tr>
+                    <tr>
+                        <th>Role</th>
+                        <td>
+                            <span class="badge bg-@roleColor">
+                                @ViewBag.CreatedRole
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td><code>@ViewBag.GeneratedEmail</code></td>
+                    </tr>
+                    <tr>
+                        <th>Temporary Password</th>
+                        <td><code>@ViewBag.GeneratedPassword</code></td>
+                    </tr>
+                </table>
+
+                <p class="text-muted small">
+                    The user will be required to change this password
+                    on their first login.
+                </p>
+
+                <div class="d-flex gap-2">
+                    <a asp-action="CreateUser" class="btn btn-primary">
+                        + Create Another
+                    </a>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Back to Dashboard
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,127 +1,87 @@
 ﻿@model IEnumerable<EduTaskVLE.Models.Notes>
 @{
     ViewData["Title"] = "Notes";
+    var isStaff = User.IsInRole("Teacher") || User.IsInRole("Admin");
+    var dash = User.IsInRole("Admin") ? "AdminDashboard"
+             : User.IsInRole("Teacher") ? "TeacherDashboard"
+             : "StudentDashboard";
 }
 
-@if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
-{
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>📚 Notes</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">📚 Notes</h2>
+    @if (isStaff)
+    {
         <a asp-action="Create" class="btn btn-success">+ Upload Note</a>
+    }
+</div>
+
+<partial name="Alerts" />
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-4">
+        @(isStaff ? "No notes uploaded yet." : "No notes available for your class yet.")
     </div>
+}
+else if (isStaff)
+{
+    var grouped = Model
+        .GroupBy(n => n.Class != null
+            ? n.Class.ClassName + (n.SubjectAllocation?.Subject != null
+                ? " - " + n.SubjectAllocation.Subject.Name : "")
+            : "No class assigned")
+        .OrderBy(g => g.Key);
 
-    @if (TempData["SuccessMessage"] != null)
+    foreach (var group in grouped)
     {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info text-center py-4">
-            <h5>No notes uploaded yet.</h5>
-            <a asp-action="Create" class="btn btn-success mt-2">Upload First Note</a>
-        </div>
-    }
-    else
-    {
-        @*  Group notes by class for Teacher *@
-        var grouped = Model
-            .GroupBy(n => n.Class != null ? n.Class.ClassName : "No Class Assigned")
-            .OrderBy(g => g.Key);
-
-        @foreach (var group in grouped)
-        {
-            <div class="card shadow-sm mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center"
-                     style="background-color: #1a73e8; color: white;">
-                    <span>
-                        🏫 <strong>@group.Key</strong>
-                        @{
-                            var firstNote = group.First();
-                            if (firstNote.Class?.Subject != null)
-                            {
-                                <small class="ms-2 opacity-75">
-                                    — @firstNote.Class.Subject.Name
-                                </small>
-                            }
-                        }
-                    </span>
-                    <span class="badge bg-light text-primary">
-                        @group.Count() note(s)
-                    </span>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-sm table-hover mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Title</th>
-                                <th>Description</th>
-                                <th>Upload Date</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var note in group)
-                            {
-                                <tr>
-                                    <td class="fw-semibold">@note.Title</td>
-                                    <td class="text-muted small">@note.Description</td>
-                                    <td>
-                                        <small>
-                                            @note.UploadDate.ToString("dd MMM yyyy")
-                                        </small>
-                                    </td>
-                                    <td>
-                                        @if (!string.IsNullOrEmpty(note.FilePath))
-                                        {
-                                            <a asp-action="Download"
-                                               asp-route-id="@note.Id"
-                                               class="btn btn-primary btn-sm">
-                                                Download
-                                            </a>
-                                        }
-                                        <a asp-action="Edit" asp-route-id="@note.Id"
-                                           class="btn btn-warning btn-sm">Edit</a>
-                                        <a asp-action="Delete" asp-route-id="@note.Id"
-                                           class="btn btn-danger btn-sm">Delete</a>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white d-flex justify-content-between align-items-center"
+                 style="background-color:#1a73e8;">
+                <span>🏫 <strong>@group.Key</strong></span>
+                <span class="badge bg-light text-primary">@group.Count() note(s)</span>
             </div>
-        }
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Uploaded</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var note in group)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@note.Title</td>
+                            <td class="text-muted small">@note.Description</td>
+                            <td><small>@note.UploadDate.ToString("dd MMM yyyy")</small></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(note.FilePath))
+                                {
+                                    <a asp-action="Download" asp-route-id="@note.Id"
+                                       class="btn btn-primary btn-sm">Download</a>
+                                }
+                                <a asp-action="Edit" asp-route-id="@note.Id" class="btn btn-warning btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@note.Id" class="btn btn-danger btn-sm">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
-
-    <div class="mt-3">
-        <a asp-controller="TeacherDashboard" asp-action="Index"
-           class="btn btn-secondary">Back to Dashboard</a>
-    </div>
 }
 else
 {
-    @* Student view — flat list, no grouping *@
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>📚 Notes</h2>
-    </div>
-
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">No notes available for your classes yet.</div>
-    }
-    else
-    {
-        <table class="table table-striped">
+    <div class="card shadow-sm">
+        <table class="table table-striped table-hover mb-0">
             <thead class="table-dark">
                 <tr>
+                    <th>Subject</th>
                     <th>Title</th>
-                    <th>Class</th>
                     <th>Description</th>
-                    <th>Upload Date</th>
+                    <th>Uploaded</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -129,12 +89,8 @@ else
                 @foreach (var note in Model)
                 {
                     <tr>
+                        <td><span class="badge bg-primary">@(note.SubjectAllocation?.Subject?.Name ?? "-")</span></td>
                         <td class="fw-semibold">@note.Title</td>
-                        <td>
-                            <span class="badge bg-primary">
-                                @(note.Class?.ClassName ?? "—")
-                            </span>
-                        </td>
                         <td class="text-muted small">@note.Description</td>
                         <td>@note.UploadDate.ToString("dd MMM yyyy")</td>
                         <td>
@@ -148,10 +104,7 @@ else
                 }
             </tbody>
         </table>
-    }
-
-    <div class="mt-3">
-        <a asp-controller="StudentDashboard" asp-action="Index"
-           class="btn btn-secondary">Back to Dashboard</a>
     </div>
 }
+
+<a asp-controller="@dash" asp-action="Index" class="btn btn-secondary mt-3">Back to Dashboard</a>

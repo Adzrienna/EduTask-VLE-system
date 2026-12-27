@@ -3,15 +3,29 @@
     ViewData["Title"] = "Quiz Results";
 }
 
-<h2>📈 Results — @Model.Title</h2>
-<p class="text-muted">
-    Class: @(Model.Class?.ClassName ?? "—") |
-    Total Attempts: @Model.Attempts.Count
-</p>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>📈 Results — @Model.Title</h2>
+        <p class="text-muted mb-0">
+            @(Model.Subject?.Name ?? "—") |
+            @(Model.Class?.ClassName ?? "—") |
+            @Model.Attempts.Count attempt(s)
+        </p>
+    </div>
+    @* ✅ Save as PDF button *@
+    <button onclick="window.print()"
+            class="btn btn-outline-primary">
+        🖨️ Save as PDF
+    </button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>
 
 @if (!Model.Attempts.Any())
 {
-    <div class="alert alert-info">No students have attempted this quiz yet.</div>
+    <div class="alert alert-info">
+        No students have attempted this quiz yet.
+    </div>
 }
 else
 {
@@ -22,31 +36,58 @@ else
                 <th>Student</th>
                 <th>Score</th>
                 <th>Percentage</th>
-                <th>Submitted At</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            @for (int i = 0; i < Model.Attempts.Count; i++)
+            @{
+                int i = 1;
+            }
+            @foreach (var attempt in Model.Attempts
+                    .OrderByDescending(a => a.Score))
             {
-                var attempt = Model.Attempts[i];
-                var percent = attempt.TotalQuestions > 0
-                ? (attempt.Score * 100 / attempt.TotalQuestions) : 0;
+                var percent = attempt.TotalPoints > 0
+                ? (attempt.Score * 100 / attempt.TotalPoints) : 0;
                 var badgeColor = percent >= 80 ? "success"
                 : percent >= 50 ? "warning" : "danger";
                 <tr>
-                    <td>@(i + 1)</td>
+                    <td>@i</td>
                     <td>@attempt.Student?.FullName</td>
-                    <td>@attempt.Score / @attempt.TotalQuestions</td>
+                    <td>@attempt.Score / @attempt.TotalPoints</td>
                     <td>
-                        <span class="badge bg-@badgeColor fs-6">
+                        <span class="badge bg-@badgeColor">
                             @percent%
                         </span>
                     </td>
-                    <td>@attempt.SubmittedAt.ToString("dd MMM yyyy HH:mm")</td>
+                    <td>
+                        @if (attempt.GradingStatus == "Pending")
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Pending
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Graded</span>
+                        }
+                    </td>
+                    <td>
+                        <small>
+                            @attempt.SubmittedAt.ToString("dd MMM yyyy HH:mm")
+                        </small>
+                    </td>
+                    <td>
+                        <a asp-action="GradeAttempt"
+                           asp-route-id="@attempt.Id"
+                           class="btn btn-primary btn-sm">
+                            View/Grade
+                        </a>
+                    </td>
                 </tr>
+                i++;
             }
         </tbody>
     </table>
 }
-
-<a asp-action="Index" class="btn btn-secondary mt-3">Back to Quizzes</a>

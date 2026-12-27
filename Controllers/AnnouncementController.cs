@@ -39,9 +39,10 @@ namespace EduTaskVLE.Controllers
             else if (User.IsInRole("Teacher"))
             {
                 // ✅ Teacher sees school + system + their own class announcements
-                var teacherClassIds = await _context.Classes
-                    .Where(c => c.TeacherId == user!.Id)
-                    .Select(c => c.Id)
+                var teacherClassIds = await _context.SubjectAllocations
+                    .Where(a => a.TeacherId == user!.Id)
+                    .Select(a => a.ClassId)
+                    .Distinct()
                     .ToListAsync();
 
                 announcements = await _context.Announcements
@@ -160,11 +161,8 @@ namespace EduTaskVLE.Controllers
 
             if (User.IsInRole("Teacher"))
             {
-                var classes = await _context.Classes
-                    .Where(c => c.TeacherId == user!.Id)
-                    .Include(c => c.Subject)
-                    .ToListAsync();
-                ViewBag.Classes = classes;
+                var myAllocs = await TeacherQueries.ForTeacher(_context, user!.Id);
+                ViewBag.Classes = myAllocs.Select(a => a.Class!).DistinctBy(c => c.Id).ToList();
             }
 
             return View(announcement);
@@ -203,11 +201,8 @@ namespace EduTaskVLE.Controllers
 
             if (User.IsInRole("Teacher"))
             {
-                var classes = await _context.Classes
-                    .Where(c => c.TeacherId == user!.Id)
-                    .Include(c => c.Subject)
-                    .ToListAsync();
-                ViewBag.Classes = classes;
+                var myAllocs = await TeacherQueries.ForTeacher(_context, user!.Id);
+                ViewBag.Classes = myAllocs.Select(a => a.Class!).DistinctBy(c => c.Id).ToList();
             }
 
             return View(announcement);

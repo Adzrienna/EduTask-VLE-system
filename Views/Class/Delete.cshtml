@@ -13,13 +13,19 @@
                 <div class="alert alert-danger">
                     Are you sure you want to delete
                     <strong>@Model.ClassName</strong>?
-                    This will remove all student enrollments in this class.
+                    All student enrollments will be removed.
                 </div>
                 <dl class="row">
-                    <dt class="col-sm-4">Class Name</dt>
+                    <dt class="col-sm-4">Class</dt>
                     <dd class="col-sm-8">@Model.ClassName</dd>
+                    <dt class="col-sm-4">Form</dt>
+                    <dd class="col-sm-8">Form @Model.FormLevel</dd>
                     <dt class="col-sm-4">Subject</dt>
                     <dd class="col-sm-8">@Model.Subject?.Name</dd>
+                    <dt class="col-sm-4">Teacher</dt>
+                    <dd class="col-sm-8">
+                        @(Model.Teacher?.FullName ?? "Unassigned")
+                    </dd>
                     <dt class="col-sm-4">Students</dt>
                     <dd class="col-sm-8">@Model.Enrollments.Count enrolled</dd>
                 </dl>
@@ -28,9 +34,8 @@
                     <button type="submit" class="btn btn-danger w-100">
                         Yes, Delete
                     </button>
-                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
-                        Cancel
-                    </a>
+                    <a asp-action="Index"
+                       class="btn btn-secondary w-100 mt-2">Cancel</a>
                 </form>
             </div>
         </div>

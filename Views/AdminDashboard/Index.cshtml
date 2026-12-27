@@ -4,11 +4,13 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Welcome, @Model.FullName 👋</h2>
-    <span class="badge bg-danger fs-6">Admin</span>
+    <div>
+        <h2 class="fw-bold mb-0">Welcome, @Model.FullName 👋</h2>
+        <small class="text-muted">Admin Portal — EduTask VLE</small>
+    </div>
+    <span class="badge bg-danger fs-6 px-3 py-2">Admin</span>
 </div>
 
-@* Success/Error Messages*@
 @if (TempData["SuccessMessage"] != null)
 {
     <div class="alert alert-success alert-dismissible fade show">
@@ -24,51 +26,150 @@
     </div>
 }
 
-@*Summary Cards *@
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card text-white bg-primary shadow">
-            <div class="card-body">
-                <h5 class="card-title">Total Students</h5>
-                <h2>@Model.TotalStudents</h2>
+@* ✅ Summary Cards *@
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-white shadow h-100 text-center border-0"
+             style="background-color:#1a73e8;">
+            <div class="card-body py-4">
+                <div class="fs-1 mb-2">🎓</div>
+                <h2 class="fw-bold">@Model.TotalStudents</h2>
+                <p class="mb-0">Students</p>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-success shadow">
-            <div class="card-body">
-                <h5 class="card-title">Total Teachers</h5>
-                <h2>@Model.TotalTeachers</h2>
+    <div class="col-6 col-md-3">
+        <div class="card text-white shadow h-100 text-center border-0"
+             style="background-color:#28a745;">
+            <div class="card-body py-4">
+                <div class="fs-1 mb-2">👩‍🏫</div>
+                <h2 class="fw-bold">@Model.TotalTeachers</h2>
+                <p class="mb-0">Teachers</p>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-warning shadow">
-            <div class="card-body">
-                <h5 class="card-title">Total Homework</h5>
-                <h2>@Model.TotalHomework</h2>
+    <div class="col-6 col-md-3">
+        <div class="card text-white shadow h-100 text-center border-0"
+             style="background-color:#ffc107;">
+            <div class="card-body py-4">
+                <div class="fs-1 mb-2">📝</div>
+                <h2 class="fw-bold text-dark">@Model.TotalHomework</h2>
+                <p class="mb-0 text-dark">Homework</p>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-secondary shadow">
-            <div class="card-body">
-                <h5 class="card-title">Total Notes</h5>
-                <h2>@Model.TotalNotes</h2>
+    <div class="col-6 col-md-3">
+        <div class="card text-white shadow h-100 text-center border-0"
+             style="background-color:#6c757d;">
+            <div class="card-body py-4">
+                <div class="fs-1 mb-2">📚</div>
+                <h2 class="fw-bold">@Model.TotalNotes</h2>
+                <p class="mb-0">Notes</p>
             </div>
         </div>
     </div>
-    <div class="mb-4">
-        <a asp-action="LoginHistory" class="btn btn-primary">
-            🕐 View Login History
+</div>
+
+@* ✅ Management Cards — click to navigate *@
+<h5 class="fw-bold mb-3">⚙️ Management</h5>
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <a asp-action="CreateUser" class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #1a73e8 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">➕</div>
+                    <h6 class="fw-bold text-dark">Create User</h6>
+                    <small class="text-muted">Add single account</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-action="ImportUsers" class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #28a745 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">📂</div>
+                    <h6 class="fw-bold text-dark">Import Users</h6>
+                    <small class="text-muted">Bulk via Excel</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Subject" asp-action="Index"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #ffc107 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">📖</div>
+                    <h6 class="fw-bold text-dark">Subjects</h6>
+                    <small class="text-muted">Manage subjects</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Class" asp-action="Index"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #dc3545 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">🏫</div>
+                    <h6 class="fw-bold text-dark">Classes</h6>
+                    <small class="text-muted">Manage classes</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-action="LoginHistory" class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #6f42c1 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">🕐</div>
+                    <h6 class="fw-bold text-dark">Login History</h6>
+                    <small class="text-muted">View all logins</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Allocation" asp-action="Index" class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #fd7e14 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">🔗</div>
+                    <h6 class="fw-bold text-dark">Subject Allocation</h6>
+                    <small class="text-muted">Teacher per class and subject</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Announcement" asp-action="Create"
+           class="text-decoration-none">
+            <div class="card shadow-sm h-100 text-center border-0 card-hover"
+                 style="border-top:4px solid #17a2b8 !important;">
+                <div class="card-body py-4">
+                    <div class="fs-1 mb-2">📢</div>
+                    <h6 class="fw-bold text-dark">Announcement</h6>
+                    <small class="text-muted">Post system notice</small>
+                </div>
+            </div>
         </a>
     </div>
 </div>
 
-@* User Management Table *@
+@* ✅ User Management Table *@
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-danger text-white">
-        <h5 class="mb-0">User Management</h5>
+    <div class="card-header bg-danger text-white d-flex
+                justify-content-between align-items-center">
+        <h5 class="mb-0">👥 User Management</h5>
+        <span class="badge bg-light text-danger">
+            @Model.Users.Count users
+        </span>
     </div>
     <div class="card-body p-0">
         @if (!Model.Users.Any())
@@ -82,29 +183,34 @@
                     <tr>
                         <th>Full Name</th>
                         <th>Email</th>
-                        <th>Current Role</th>
+                        <th>Role</th>
                         <th>Last Login</th>
+                        <th>First Login</th>
                         <th>Change Role</th>
-                        <th>Action</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var user in Model.Users)
                     {
+                        var badgeColor = user.Role == "Admin" ? "danger"
+                                       : user.Role == "Teacher" ? "success"
+                                       : "primary";
                         <tr>
-                            <td>@user.FullName</td>
-                            <td>@user.Email</td>
+                            <td class="fw-semibold">@user.FullName</td>
+                            <td><small>@user.Email</small></td>
                             <td>
-                                @{
-                                    var badgeColor = user.Role == "Admin" ? "danger" :
-                                    user.Role == "Teacher" ? "success" : "primary";
-                                }
-                                <span class="badge bg-@badgeColor">@user.Role</span>
+                                <span class="badge bg-@badgeColor">
+                                    @user.Role
+                                </span>
                             </td>
                             <td>
                                 @if (user.LastLoginAt.HasValue)
                                 {
-                                    <small>@user.LastLoginAt.Value.ToString("dd MMM yyyy HH:mm")</small>
+                                    <small>
+                                        @user.LastLoginAt.Value
+                                            .ToString("dd MMM yyyy HH:mm")
+                                    </small>
                                 }
                                 else
                                 {
@@ -112,19 +218,70 @@
                                 }
                             </td>
                             <td>
-                                <form asp-action="ChangeRole" method="post" class="d-flex gap-2">
-                                    <input type="hidden" name="userId" value="@user.Id" />
+                                @if (user.IsFirstLogin)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Done</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="ChangeRole" method="post"
+                                      class="d-flex gap-2">
+                                    <input type="hidden" name="userId"
+                                           value="@user.Id" />
                                     <select name="newRole" class="form-select form-select-sm">
-                                        <option value="Student" selected="@(user.Role == "Student")">Student</option>
-                                        <option value="Teacher" selected="@(user.Role == "Teacher")">Teacher</option>
-                                        <option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
+                                        @if (user.Role == "Student")
+                                        {
+                                            <option value="Student" selected>Student</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Student">Student</option>
+                                        }
+                                        @if (user.Role == "Teacher")
+                                        {
+                                            <option value="Teacher" selected>Teacher</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Teacher">Teacher</option>
+                                        }
+                                        @if (user.Role == "Admin")
+                                        {
+                                            <option value="Admin" selected>Admin</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Admin">Admin</option>
+                                        }
                                     </select>
-                                    <button type="submit" class="btn btn-sm btn-success">Save</button>
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success">
+                                        Save
+                                    </button>
                                 </form>
                             </td>
                             <td>
-                                <a asp-action="DeleteUser" asp-route-userId="@user.Id"
-                                   class="btn btn-sm btn-danger">Delete</a>
+                                <form asp-action="ResetPassword" method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Reset password?')">
+                                    <input type="hidden" name="userId"
+                                           value="@user.Id" />
+                                    <button type="submit"
+                                            class="btn btn-sm btn-warning mb-1">
+                                        Reset PW
+                                    </button>
+                                </form>
+                                <a asp-action="DeleteUser"
+                                   asp-route-userId="@user.Id"
+                                   class="btn btn-sm btn-danger">
+                                    Delete
+                                </a>
                             </td>
                         </tr>
                     }
@@ -138,3 +295,14 @@
 <form asp-controller="Account" asp-action="Logout" method="post" class="mt-3">
     <button type="submit" class="btn btn-outline-danger">Logout</button>
 </form>
+
+<style>
+    .card-hover {
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+    }
+    .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12) !important;
+    }
+</style>

@@ -1,0 +1,15 @@
+# Visual Studio local files
+.vs/
+
+# Compiled and generated files
+bin/
+obj/
+
+# User-specific settings
+*.user
+*.suo
+
+# User-uploaded files
+wwwroot/uploads/
+wwwroot/homework/
+wwwroot/submissions/

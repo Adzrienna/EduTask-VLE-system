@@ -13,61 +13,142 @@
     </div>
 }
 
+@* Filter *@
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="fw-semibold small">Filter by Subject</label>
+                <select name="subjectId" class="form-select form-select-sm">
+                    <option value="">All Subjects</option>
+                    @foreach (var s in ViewBag.Subjects)
+                    {
+                        @if (ViewBag.SelectedSubject == s.Id)
+                        {
+                            <option value="@s.Id" selected>@s.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@s.Id">@s.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="fw-semibold small">Filter by Class</label>
+                <select name="classId" class="form-select form-select-sm">
+                    <option value="">All Classes</option>
+                    @foreach (var c in ViewBag.Classes)
+                    {
+                        @if (ViewBag.SelectedClass == c.Id)
+                        {
+                            <option value="@c.Id" selected>@c.ClassName</option>
+                        }
+                        else
+                        {
+                            <option value="@c.Id">@c.ClassName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    Filter
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="StudentIndex"
+                   class="btn btn-outline-secondary btn-sm w-100">
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
 @if (!Model.Any())
 {
     <div class="alert alert-info text-center py-5">
-        <h5>No quizzes available yet.</h5>
-        <p class="text-muted">Your teacher hasn't published any quizzes.</p>
+        <h5>No quizzes available.</h5>
+        <p class="text-muted">
+            Your teacher has not published any quizzes yet.
+        </p>
     </div>
 }
 else
 {
-    <div class="row g-4">
-        @foreach (var quiz in Model)
-        {
-            var attempted = ((List<int>)ViewBag.AttemptedQuizIds)
-            .Contains(quiz.Id);
-            <div class="col-md-4">
-                <div class="card shadow-sm h-100"
-                     style="border-top: 4px solid @(attempted ? "#6c757d" : "#1a73e8");">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <h5 class="fw-bold">@quiz.Title</h5>
-                            @if (attempted)
+    var attempted = (List<int>)ViewBag.AttemptedQuizIds;
+
+    @* Group by Subject *@
+    var grouped = Model
+        .GroupBy(q => q.Subject?.Name ?? "No Subject")
+        .OrderBy(g => g.Key);
+
+    @foreach (var group in grouped)
+    {
+        <h5 class="fw-bold mt-4 mb-3">📖 @group.Key</h5>
+        <div class="row g-3">
+            @foreach (var quiz in group)
+            {
+                var isAttempted = attempted.Contains(quiz.Id);
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100"
+                         style="border-top: 4px solid @(isAttempted ? "#6c757d" : "#1a73e8");">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6 class="fw-bold mb-0">@quiz.Title</h6>
+                                @if (isAttempted)
+                                {
+                                    <span class="badge bg-secondary">Done</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">New</span>
+                                }
+                            </div>
+                            <p class="text-muted small">@quiz.Description</p>
+                            <ul class="list-unstyled small text-muted">
+                                <li>🏫 @(quiz.Class?.ClassName ?? "—")</li>
+                                <li>❓ @quiz.Questions.Count questions</li>
+                                <li>⏱ @quiz.TimeLimitMinutes minutes</li>
+                                @if (!string.IsNullOrEmpty(quiz.Password))
+                                {
+                                    <li>🔑 Password required</li>
+                                }
+                                @if (quiz.EndDate.HasValue)
+                                {
+                                    <li>🔒 Closes: @quiz.EndDate.Value.ToString("dd MMM yyyy HH:mm")</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            @if (isAttempted)
                             {
-                                <span class="badge bg-secondary">Done</span>
+                                <button class="btn btn-secondary w-100" disabled>
+                                    ✅ Already Attempted
+                                </button>
                             }
                             else
                             {
-                                <span class="badge bg-primary">New</span>
+                                <a asp-action="EnterPassword"
+                                   asp-route-id="@quiz.Id"
+                                   class="btn btn-primary w-100">
+                                    @if (!string.IsNullOrEmpty(quiz.Password))
+                                    {
+                                        <span>🔑 Enter Password to Start</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Start Quiz</span>
+                                    }
+                                </a>
                             }
                         </div>
-                        <p class="text-muted small">@quiz.Description</p>
-                        <ul class="list-unstyled small text-muted">
-                            <li>🏫 @(quiz.Class?.ClassName ?? "—")</li>
-                            <li>❓ @quiz.Questions.Count questions</li>
-                            <li>⏱ @quiz.TimeLimitMinutes minutes</li>
-                        </ul>
-                    </div>
-                    <div class="card-footer">
-                        @if (attempted)
-                        {
-                            <button class="btn btn-secondary w-100" disabled>
-                                ✅ Already Attempted
-                            </button>
-                        }
-                        else
-                        {
-                            <a asp-action="Attempt" asp-route-id="@quiz.Id"
-                               class="btn btn-primary w-100">
-                                Start Quiz
-                            </a>
-                        }
                     </div>
                 </div>
-            </div>
-        }
-    </div>
+            }
+        </div>
+    }
 }
 
 <div class="mt-4">
